@@ -4,24 +4,37 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
 
+    # Application
     APP_NAME: str = "DesignReify API"
     APP_ENV: str = "development"
 
     DATABASE_URL: str = ""
 
-    # No insecure default: this must come from the backend environment.
+    # JWT Authentication
     JWT_SECRET_KEY: str = Field(min_length=32)
-
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
-    # Used only for the initial website setup.
-    # Never expose this value to the frontend.
+    # Initial website setup
     INITIAL_SETUP_TOKEN: str | None = None
+
+    # Email configuration
+    SMTP_HOST: str | None = None
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: str | None = None
+    SMTP_PASSWORD: str | None = None
+
+    SMTP_FROM_EMAIL: str | None = None
+    SMTP_USE_TLS: bool = True
+    SMTP_TIMEOUT: int = 15
+
+    # Frontend URL used in verification links
+    FRONTEND_URL: str = "http://localhost:5173"
 
     @field_validator("JWT_SECRET_KEY")
     @classmethod
     def validate_jwt_secret(cls, value: str) -> str:
+
         if value == "CHANGE_THIS_TO_A_LONG_RANDOM_SECRET":
             raise ValueError("The default JWT secret is not permitted.")
 
@@ -33,8 +46,20 @@ class Settings(BaseSettings):
     @field_validator("INITIAL_SETUP_TOKEN")
     @classmethod
     def validate_setup_token(cls, value: str | None) -> str | None:
+
         if value is not None and len(value) < 32:
-            raise ValueError("Initial setup token must contain at least 32 characters.")
+            raise ValueError(
+                "Initial setup token must contain at least 32 characters."
+            )
+
+        return value
+
+    @field_validator("SMTP_PORT")
+    @classmethod
+    def validate_smtp_port(cls, value: int) -> int:
+
+        if not 1 <= value <= 65535:
+            raise ValueError("Invalid SMTP port.")
 
         return value
 

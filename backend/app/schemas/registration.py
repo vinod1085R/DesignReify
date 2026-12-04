@@ -107,3 +107,6 @@ class RegistrationRequestItem(BaseModel):
     requested_role: str
     reason: str | None
     status: str
+    
+class EmailVerificationRequest(BaseModel):
+    token: str = Field(min_length=20, max_length=200)

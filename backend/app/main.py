@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.auth import router as auth_router
 from app.api.permissions import router as permissions_router
+from app.api.registration import router as registration_router
+from app.api.permission_requests import router as permission_requests_router
 
 
 app = FastAPI(
@@ -19,8 +21,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Register each router exactly once.
 app.include_router(auth_router)
 app.include_router(permissions_router)
+app.include_router(registration_router)
+app.include_router(permission_requests_router)
 
 
 @app.get("/")

@@ -1,0 +1,664 @@
+import hashlib
+import logging
+import secrets
+
+from datetime import datetime, timedelta, timezone
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import func, select, text
+from sqlalchemy.orm import Session
+
+from app.api.dependencies import get_db, get_current_user
+from app.core.config import settings
+from app.core.security import hash_password
+
+from app.models import User, UserRole, AuditLog
+from app.models.registration import (
+    PlatformSettings,
+    EmailVerificationToken,
+    RegistrationRequest,
+)
+
+from app.schemas.registration import (
+    InitialSetupRequest,
+    EmailVerificationRequest,
+    RegistrationApplicationRequest,
+    RegistrationApplicationResponse,
+    RegistrationReviewRequest,
+    RegistrationRequestItem,
+)
+
+from app.services.email_service import send_verification_email
+
+
+router = APIRouter(
+    prefix="/api/registration",
+    tags=["Registration"],
+)
+
+logger = logging.getLogger(__name__)
+
+# Shared lock key. Future proprietor approvals must use this same key.
+PROPRIETOR_LOCK_KEY = 741852963
+
+
+# ============================================================
+# INITIAL PROPRIETOR SETUP
+# ============================================================
+
+@router.post(
+    "/initial-setup",
+    status_code=status.HTTP_201_CREATED,
+)
+def initial_setup(
+    data: InitialSetupRequest,
+    db: Session = Depends(get_db),
+):
+    """
+    Creates the first DesignReify proprietor account.
+
+    This endpoint can only successfully initialize the platform once.
+    """
+
+    # 1. Verify backend-only setup token.
+    if not settings.INITIAL_SETUP_TOKEN:
+        raise HTTPException(
+            status_code=503,
+            detail="Initial setup is not configured.",
+        )
+
+    if not secrets.compare_digest(
+        data.setup_token,
+        settings.INITIAL_SETUP_TOKEN,
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid initial setup credentials.",
+        )
+
+    raw_token = None
+    user = None
+
+    try:
+        # 2. Serialize setup and future proprietor approvals.
+        db.execute(
+            text("SELECT pg_advisory_xact_lock(:lock_key)"),
+            {"lock_key": PROPRIETOR_LOCK_KEY},
+        )
+
+        # 3. Check platform settings.
+        platform = db.execute(
+            select(PlatformSettings)
+            .where(PlatformSettings.id == 1)
+            .with_for_update()
+        ).scalar_one_or_none()
+
+        if platform is None:
+            platform = PlatformSettings(
+                id=1,
+                setup_completed=False,
+                max_proprietors=5,
+            )
+            db.add(platform)
+            db.flush()
+
+        if platform.setup_completed:
+            raise HTTPException(
+                status_code=409,
+                detail="Initial setup has already been completed.",
+            )
+
+        # 4. Ensure no user already exists.
+        existing_users = db.scalar(
+            select(func.count()).select_from(User)
+        )
+
+        if existing_users:
+            raise HTTPException(
+                status_code=409,
+                detail="The platform already has registered users.",
+            )
+
+        # 5. Check email uniqueness.
+        existing_email = db.scalar(
+            select(User.id).where(
+                func.lower(User.email) == data.email
+            )
+        )
+
+        if existing_email:
+            raise HTTPException(
+                status_code=409,
+                detail="An account with this email already exists.",
+            )
+
+        # 6. Create first proprietor.
+        user = User(
+            full_name=data.full_name,
+            email=data.email,
+            password_hash=hash_password(data.password),
+            role=UserRole.SUPER_ADMIN,
+            is_active=True,
+            is_verified=False,
+        )
+
+        db.add(user)
+        db.flush()
+
+        # 7. Generate secure verification token.
+        raw_token = secrets.token_urlsafe(32)
+
+        token_hash = hashlib.sha256(
+            raw_token.encode("utf-8")
+        ).hexdigest()
+
+        verification = EmailVerificationToken(
+            user_id=user.id,
+            token_hash=token_hash,
+            expires_at=datetime.now(timezone.utc)
+            + timedelta(hours=24),
+        )
+
+        db.add(verification)
+
+        # 8. Mark initial setup completed.
+        platform.setup_completed = True
+
+        # 9. Record audit activity.
+        audit = AuditLog(
+            actor_user_id=user.id,
+            target_user_id=user.id,
+            action="INITIAL_PROPRIETOR_REGISTERED",
+            entity_type="USER",
+            entity_id=str(user.id),
+            details={
+                "role": "SUPER_ADMIN",
+                "email_verified": False,
+            },
+        )
+
+        db.add(audit)
+
+        # 10. Commit all database changes together.
+        db.commit()
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception:
+        db.rollback()
+
+        logger.exception(
+            "Initial DesignReify setup failed."
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to complete initial setup.",
+        )
+
+    # 11. Send verification email after successful database commit.
+    try:
+        send_verification_email(
+            recipient_email=user.email,
+            full_name=user.full_name,
+            verification_token=raw_token,
+        )
+
+    except Exception:
+        logger.exception(
+            "Initial proprietor created, but verification email delivery failed."
+        )
+
+    return {
+        "success": True,
+        "message": (
+            "Initial proprietor account created. "
+            "Please verify your email before signing in."
+        ),
+        "email": user.email,
+        "email_verification_required": True,
+    }
+
+
+# ============================================================
+# EMAIL VERIFICATION
+# ============================================================
+
+@router.post("/verify-email")
+def verify_email(
+    data: EmailVerificationRequest,
+    db: Session = Depends(get_db),
+):
+    # Hash the received token.
+    token_hash = hashlib.sha256(
+        data.token.encode("utf-8")
+    ).hexdigest()
+
+    try:
+        # Lock the token row to prevent simultaneous reuse.
+        verification = db.execute(
+            select(EmailVerificationToken)
+            .where(EmailVerificationToken.token_hash == token_hash)
+            .with_for_update()
+        ).scalar_one_or_none()
+
+        if verification is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid or expired verification link.",
+            )
+
+        now = datetime.now(timezone.utc)
+
+        if verification.consumed_at is not None:
+            raise HTTPException(
+                status_code=400,
+                detail="This verification link has already been used.",
+            )
+
+        if verification.expires_at <= now:
+            raise HTTPException(
+                status_code=400,
+                detail="This verification link has expired.",
+            )
+
+        # Initial proprietor verification.
+        if verification.user_id is not None:
+
+            user = db.execute(
+                select(User)
+                .where(User.id == verification.user_id)
+                .with_for_update()
+            ).scalar_one_or_none()
+
+            if user is None:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Invalid verification request.",
+                )
+
+            if user.is_verified:
+                raise HTTPException(
+                    status_code=400,
+                    detail="This account is already verified.",
+                )
+
+            user.is_verified = True
+
+            db.add(
+                AuditLog(
+                    actor_user_id=user.id,
+                    target_user_id=user.id,
+                    action="EMAIL_VERIFIED",
+                    entity_type="USER",
+                    entity_id=str(user.id),
+                    details={"email": user.email},
+                )
+            )
+
+        # Future worker/proprietor application verification.
+        elif verification.registration_request_id is not None:
+
+            registration = db.execute(
+                select(RegistrationRequest)
+                .where(
+                    RegistrationRequest.id
+                    == verification.registration_request_id
+                )
+                .with_for_update()
+            ).scalar_one_or_none()
+
+            if registration is None:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Invalid verification request.",
+                )
+
+            if registration.status != "PENDING":
+                raise HTTPException(
+                    status_code=400,
+                    detail="This registration request is no longer pending.",
+                )
+
+            if registration.email_verified:
+                raise HTTPException(
+                    status_code=400,
+                    detail="This email is already verified.",
+                )
+
+            registration.email_verified = True
+
+        verification.consumed_at = now
+
+        db.commit()
+
+        return {
+            "success": True,
+            "message": "Email verified successfully.",
+        }
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception:
+        db.rollback()
+
+        logger.exception("Email verification failed.")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to verify email. Please try again.",
+        )
+
+
+# ============================================================
+# WORKER / PROPRIETOR REGISTRATION APPLICATION
+# ============================================================
+
+@router.post(
+    "/apply",
+    response_model=RegistrationApplicationResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def apply_for_registration(
+    data: RegistrationApplicationRequest,
+    db: Session = Depends(get_db),
+):
+    try:
+        email = str(data.email).lower()
+
+        # Check whether an account already exists.
+        existing_user = db.scalar(
+            select(User.id).where(
+                func.lower(User.email) == email
+            )
+        )
+
+        if existing_user:
+            raise HTTPException(
+                status_code=409,
+                detail="An account with this email already exists.",
+            )
+
+        # Check for an existing pending application.
+        existing_request = db.scalar(
+            select(RegistrationRequest.id).where(
+                func.lower(RegistrationRequest.email) == email,
+                RegistrationRequest.status == "PENDING",
+            )
+        )
+
+        if existing_request:
+            raise HTTPException(
+                status_code=409,
+                detail="A pending application already exists for this email.",
+            )
+
+        # Create registration application.
+        registration = RegistrationRequest(
+            full_name=data.full_name,
+            email=email,
+            password_hash=hash_password(data.password),
+            requested_role=data.requested_role,
+            reason=data.reason,
+            status="PENDING",
+            email_verified=False,
+        )
+
+        db.add(registration)
+        db.flush()
+
+        # Generate verification token.
+        raw_token = secrets.token_urlsafe(32)
+
+        verification = EmailVerificationToken(
+            registration_request_id=registration.id,
+            token_hash=hashlib.sha256(
+                raw_token.encode("utf-8")
+            ).hexdigest(),
+            expires_at=datetime.now(timezone.utc)
+            + timedelta(hours=24),
+        )
+
+        db.add(verification)
+
+        db.commit()
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception:
+        db.rollback()
+
+        logger.exception("Registration application failed.")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to submit registration application.",
+        )
+
+    # Send verification email after successful commit.
+    try:
+        send_verification_email(
+            recipient_email=registration.email,
+            full_name=registration.full_name,
+            verification_token=raw_token,
+        )
+
+    except Exception:
+        logger.exception(
+            "Application verification email delivery failed."
+        )
+
+    return RegistrationApplicationResponse(
+        request_id=registration.id,
+        status="PENDING",
+        message="Application submitted. Please verify your email.",
+    )
+
+
+# ============================================================
+# VIEW REGISTRATION APPLICATIONS
+# ============================================================
+
+@router.get(
+    "/requests",
+    response_model=list[RegistrationRequestItem],
+)
+def get_registration_requests(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if current_user.role != UserRole.SUPER_ADMIN:
+        raise HTTPException(
+            status_code=403,
+            detail="Only proprietors can view registration applications.",
+        )
+
+    requests = db.scalars(
+        select(RegistrationRequest)
+        .where(RegistrationRequest.status == "PENDING")
+        .order_by(RegistrationRequest.created_at.asc())
+    ).all()
+
+    return requests
+
+
+# ============================================================
+# APPROVE / REJECT REGISTRATION APPLICATIONS
+# ============================================================
+
+@router.post("/requests/{request_id}/review")
+def review_registration(
+    request_id: str,
+    data: RegistrationReviewRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if current_user.role != UserRole.SUPER_ADMIN:
+        raise HTTPException(
+            status_code=403,
+            detail="Only proprietors can review applications.",
+        )
+
+    try:
+        # Serialize proprietor approvals to enforce the five-account limit.
+        db.execute(
+            text("SELECT pg_advisory_xact_lock(:lock_key)"),
+            {"lock_key": PROPRIETOR_LOCK_KEY},
+        )
+
+        registration = db.execute(
+            select(RegistrationRequest)
+            .where(RegistrationRequest.id == request_id)
+            .with_for_update()
+        ).scalar_one_or_none()
+
+        if registration is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Registration application not found.",
+            )
+
+        if registration.status != "PENDING":
+            raise HTTPException(
+                status_code=409,
+                detail="This application has already been reviewed.",
+            )
+
+        if data.decision == "APPROVE":
+
+            # Applicant must verify their email first.
+            if not registration.email_verified:
+                raise HTTPException(
+                    status_code=400,
+                    detail="The applicant must verify their email first.",
+                )
+
+            # Check email uniqueness again before creating the account.
+            existing_user = db.scalar(
+                select(User.id).where(
+                    func.lower(User.email) == registration.email.lower()
+                )
+            )
+
+            if existing_user:
+                raise HTTPException(
+                    status_code=409,
+                    detail="An account with this email already exists.",
+                )
+
+            # Determine assigned role.
+            if registration.requested_role == "PROPRIETOR":
+
+                platform = db.execute(
+                    select(PlatformSettings)
+                    .where(PlatformSettings.id == 1)
+                    .with_for_update()
+                ).scalar_one_or_none()
+
+                max_proprietors = (
+                    platform.max_proprietors if platform else 5
+                )
+
+                proprietor_count = db.scalar(
+                    select(func.count())
+                    .select_from(User)
+                    .where(
+                        User.role == UserRole.SUPER_ADMIN,
+                        User.is_active.is_(True),
+                    )
+                )
+
+                if proprietor_count >= max_proprietors:
+                    raise HTTPException(
+                        status_code=409,
+                        detail="The maximum of five proprietors has been reached.",
+                    )
+
+                assigned_role = UserRole.SUPER_ADMIN
+
+            else:
+                assigned_role = UserRole.DATA_ENTRY
+
+            # Create approved account.
+            new_user = User(
+                full_name=registration.full_name,
+                email=registration.email,
+                password_hash=registration.password_hash,
+                role=assigned_role,
+                is_active=True,
+                is_verified=True,
+            )
+
+            db.add(new_user)
+            db.flush()
+
+            # Record approval activity.
+            audit = AuditLog(
+                actor_user_id=current_user.id,
+                target_user_id=new_user.id,
+                action="REGISTRATION_APPROVED",
+                entity_type="USER",
+                entity_id=str(new_user.id),
+                details={
+                    "requested_role": registration.requested_role,
+                    "assigned_role": assigned_role.value,
+                },
+            )
+
+            db.add(audit)
+
+        else:
+            # Record rejection activity.
+            audit = AuditLog(
+                actor_user_id=current_user.id,
+                action="REGISTRATION_REJECTED",
+                entity_type="REGISTRATION_REQUEST",
+                entity_id=str(registration.id),
+                details={
+                    "requested_role": registration.requested_role,
+                    "review_note": data.review_note,
+                },
+            )
+
+            db.add(audit)
+
+        # Update application status.
+        registration.status = (
+            "APPROVED"
+            if data.decision == "APPROVE"
+            else "REJECTED"
+        )
+
+        registration.reviewed_by = current_user.id
+        registration.reviewed_at = datetime.now(timezone.utc)
+
+        db.commit()
+
+        return {
+            "success": True,
+            "message": (
+                "Application approved successfully."
+                if data.decision == "APPROVE"
+                else "Application rejected successfully."
+            ),
+        }
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception:
+        db.rollback()
+
+        logger.exception("Registration review failed.")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to review registration application.",
+        )
