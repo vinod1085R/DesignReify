@@ -6,6 +6,7 @@ from app.api.permissions import router as permissions_router
 from app.api.registration import router as registration_router
 from app.api.permission_requests import router as permission_requests_router
 from app.api.project import router as projects_router
+from app.api.accounting import router as accounting_router
 
 app = FastAPI(title="DesignReify API", description="Business Management Suite for DesignReify", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_credentials=True,
@@ -17,6 +18,7 @@ app.include_router(registration_router)
 app.include_router(permission_requests_router)
 app.include_router(users_router)
 app.include_router(projects_router)
+app.include_router(accounting_router)
 
 @app.get("/")
 def home():
