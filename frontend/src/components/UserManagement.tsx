@@ -22,6 +22,7 @@ import {
   type ManagedUser,
   type RegistrationRequestItem,
 } from "../services/api";
+
 export default function UserManagement() {
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [loading, setLoading] = useState(true);

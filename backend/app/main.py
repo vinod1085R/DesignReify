@@ -5,6 +5,10 @@ from app.api.auth import router as auth_router
 from app.api.permissions import router as permissions_router
 from app.api.registration import router as registration_router
 from app.api.permission_requests import router as permission_requests_router
+from app.api.client import router as clients_router
+from app.api.project import router as projects_router
+
+
 
 
 app = FastAPI(
@@ -27,6 +31,8 @@ app.include_router(permissions_router)
 app.include_router(registration_router)
 app.include_router(permission_requests_router)
 app.include_router(users_router)
+app.include_router(clients_router)
+app.include_router(projects_router)
 
 @app.get("/")
 def home():

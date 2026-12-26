@@ -354,3 +354,173 @@ export async function updateUserPermission(
     }
   );
 }
+// ================= CLIENTS API =================
+
+export interface ClientRecord {
+  id: string;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  client_type: string;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ClientPayload {
+  name: string;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  client_type: string;
+  notes: string | null;
+}
+
+export async function getClients(
+  query = ""
+): Promise<ClientRecord[]> {
+  const params = new URLSearchParams();
+
+  if (query.trim()) {
+    params.set("q", query.trim());
+  }
+
+  const suffix = params.toString()
+    ? `?${params.toString()}`
+    : "";
+
+  return authenticatedRequest<ClientRecord[]>(
+    `/api/clients${suffix}`
+  );
+}
+
+export async function createClient(
+  data: ClientPayload
+): Promise<ClientRecord> {
+  return authenticatedRequest<ClientRecord>(
+    "/api/clients",
+    {
+      method: "POST",
+      body: JSON.stringify(data),
+    }
+  );
+}
+
+export async function updateClient(
+  id: string,
+  data: ClientPayload
+): Promise<ClientRecord> {
+  return authenticatedRequest<ClientRecord>(
+    `/api/clients/${id}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }
+  );
+}
+
+export async function deleteClient(id: string): Promise<void> {
+  await authenticatedRequest<void>(
+    `/api/clients/${id}`,
+    { method: "DELETE" }
+  );
+}
+// ================= PROJECTS API =================
+
+export type ProjectType =
+  | "Apartment"
+  | "Villa"
+  | "Independent House"
+  | "Plot"
+  | "Office"
+  | "Commercial";
+
+export type ProjectStatus =
+  | "Planning"
+  | "Quoted"
+  | "In Progress"
+  | "On Hold"
+  | "Completed"
+  | "Cancelled";
+
+export interface ProjectRecord {
+  id: string;
+  client_id: string;
+  name: string;
+  project_type: ProjectType;
+  location: string | null;
+  budget: string;
+  start_date: string | null;
+  deadline: string | null;
+  status: ProjectStatus;
+  progress: number;
+  description: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProjectPayload {
+  client_id: string;
+  name: string;
+  project_type: ProjectType;
+  location: string | null;
+  budget: number;
+  start_date: string | null;
+  deadline: string | null;
+  status: ProjectStatus;
+  progress: number;
+  description: string | null;
+}
+
+export async function getProjects(
+  query = "",
+  status = "",
+  projectType = ""
+): Promise<ProjectRecord[]> {
+  const params = new URLSearchParams();
+
+  if (query.trim()) params.set("q", query.trim());
+  if (status) params.set("status", status);
+  if (projectType) params.set("project_type", projectType);
+
+  const suffix = params.toString()
+    ? `?${params.toString()}`
+    : "";
+
+  return authenticatedRequest<ProjectRecord[]>(
+    `/api/projects${suffix}`
+  );
+}
+
+export async function createProject(
+  data: ProjectPayload
+): Promise<ProjectRecord> {
+  return authenticatedRequest<ProjectRecord>(
+    "/api/projects",
+    {
+      method: "POST",
+      body: JSON.stringify(data),
+    }
+  );
+}
+
+export async function updateProject(
+  id: string,
+  data: ProjectPayload
+): Promise<ProjectRecord> {
+  return authenticatedRequest<ProjectRecord>(
+    `/api/projects/${id}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }
+  );
+}
+
+export async function deleteProject(id: string): Promise<void> {
+  await authenticatedRequest<void>(
+    `/api/projects/${id}`,
+    { method: "DELETE" }
+  );
+}
