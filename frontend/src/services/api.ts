@@ -354,78 +354,6 @@ export async function updateUserPermission(
     }
   );
 }
-// ================= CLIENTS API =================
-
-export interface ClientRecord {
-  id: string;
-  name: string;
-  phone: string | null;
-  email: string | null;
-  address: string | null;
-  client_type: string;
-  notes: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface ClientPayload {
-  name: string;
-  phone: string | null;
-  email: string | null;
-  address: string | null;
-  client_type: string;
-  notes: string | null;
-}
-
-export async function getClients(
-  query = ""
-): Promise<ClientRecord[]> {
-  const params = new URLSearchParams();
-
-  if (query.trim()) {
-    params.set("q", query.trim());
-  }
-
-  const suffix = params.toString()
-    ? `?${params.toString()}`
-    : "";
-
-  return authenticatedRequest<ClientRecord[]>(
-    `/api/clients${suffix}`
-  );
-}
-
-export async function createClient(
-  data: ClientPayload
-): Promise<ClientRecord> {
-  return authenticatedRequest<ClientRecord>(
-    "/api/clients",
-    {
-      method: "POST",
-      body: JSON.stringify(data),
-    }
-  );
-}
-
-export async function updateClient(
-  id: string,
-  data: ClientPayload
-): Promise<ClientRecord> {
-  return authenticatedRequest<ClientRecord>(
-    `/api/clients/${id}`,
-    {
-      method: "PATCH",
-      body: JSON.stringify(data),
-    }
-  );
-}
-
-export async function deleteClient(id: string): Promise<void> {
-  await authenticatedRequest<void>(
-    `/api/clients/${id}`,
-    { method: "DELETE" }
-  );
-}
 // ================= PROJECTS API =================
 
 export type ProjectType =
@@ -446,7 +374,10 @@ export type ProjectStatus =
 
 export interface ProjectRecord {
   id: string;
-  client_id: string;
+  client_name: string | null;
+  client_phone: string | null;
+  client_email: string | null;
+  client_address: string | null;
   name: string;
   project_type: ProjectType;
   location: string | null;
@@ -461,7 +392,10 @@ export interface ProjectRecord {
 }
 
 export interface ProjectPayload {
-  client_id: string;
+  client_name: string | null;
+  client_phone: string | null;
+  client_email: string | null;
+  client_address: string | null;
   name: string;
   project_type: ProjectType;
   location: string | null;
