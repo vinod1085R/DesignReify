@@ -23,6 +23,13 @@ export interface InitialSetupData {
   setup_token: string;
 }
 
+export interface InitialSetupResponse {
+  success: boolean;
+  message: string;
+  email: string;
+  email_verification_required: boolean;
+}
+
 export interface RegistrationData {
   full_name: string;
   email: string;
@@ -90,8 +97,6 @@ async function request<T>(
   return data as T;
 }
 
-// LOGIN
-
 export async function login(
   email: string,
   password: string
@@ -118,12 +123,10 @@ export async function login(
   return data;
 }
 
-// INITIAL PLATFORM SETUP
-
 export async function initialSetup(
   details: InitialSetupData
-): Promise<RegistrationResponse> {
-  return request<RegistrationResponse>(
+): Promise<InitialSetupResponse> {
+  return request<InitialSetupResponse>(
     "/api/registration/initial-setup",
     {
       method: "POST",
@@ -131,8 +134,6 @@ export async function initialSetup(
     }
   );
 }
-
-// APPLY FOR REGISTRATION
 
 export async function applyForRegistration(
   details: RegistrationData
@@ -146,18 +147,14 @@ export async function applyForRegistration(
   );
 }
 
-// VERIFY EMAIL
-
-export async function verifyEmail(token: string): Promise<{
-  message: string;
-}> {
+export async function verifyEmail(
+  token: string
+): Promise<{ success: boolean; message: string }> {
   return request("/api/registration/verify-email", {
     method: "POST",
     body: JSON.stringify({ token }),
   });
 }
-
-// AUTHENTICATED API REQUEST
 
 export async function authenticatedRequest<T>(
   endpoint: string,
@@ -165,8 +162,6 @@ export async function authenticatedRequest<T>(
 ): Promise<T> {
   return request<T>(endpoint, options, true);
 }
-
-// GET STORED USER
 
 export function getStoredUser(): StoredUser | null {
   const userData = sessionStorage.getItem(USER_KEY);
@@ -183,13 +178,9 @@ export function getStoredUser(): StoredUser | null {
   }
 }
 
-// GET ACCESS TOKEN
-
 export function getAccessToken(): string | null {
   return sessionStorage.getItem(TOKEN_KEY);
 }
-
-// CHECK LOGIN STATUS
 
 export function isLoggedIn(): boolean {
   return Boolean(
@@ -198,9 +189,168 @@ export function isLoggedIn(): boolean {
   );
 }
 
-// LOGOUT
-
 export function logout(): void {
   sessionStorage.removeItem(TOKEN_KEY);
   sessionStorage.removeItem(USER_KEY);
+}
+
+export interface ManagedUser {
+  id: string;
+  full_name: string;
+  email: string;
+  role: "SUPER_ADMIN" | "DATA_ENTRY";
+  is_active: boolean;
+  is_verified: boolean;
+  created_at: string;
+}
+
+export async function getUsers(): Promise<ManagedUser[]> {
+  return authenticatedRequest<ManagedUser[]>("/api/users");
+}
+
+export async function updateUserStatus(
+  userId: string,
+  isActive: boolean
+): Promise<ManagedUser> {
+  return authenticatedRequest<ManagedUser>(
+    `/api/users/${userId}/status`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({
+        is_active: isActive,
+      }),
+    }
+  );
+}
+export interface RegistrationRequestItem {
+  id: string;
+  full_name: string;
+  email: string;
+  requested_role: "PROPRIETOR" | "WORKER";
+  reason: string | null;
+  status: string;
+  email_verified: boolean;
+}
+
+export async function getRegistrationRequests(): Promise<RegistrationRequestItem[]> {
+  return authenticatedRequest<RegistrationRequestItem[]>(
+    "/api/registration/requests"
+  );
+}
+
+export async function reviewRegistrationRequest(
+  requestId: string,
+  decision: "APPROVE" | "REJECT",
+  reviewNote?: string
+): Promise<{ success: boolean; message: string }> {
+  return authenticatedRequest<{ success: boolean; message: string }>(
+    `/api/registration/requests/${requestId}/review`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        decision,
+        review_note: reviewNote || null,
+      }),
+    }
+  );
+}
+// ==========================================================
+// PERMISSION MANAGEMENT
+// ==========================================================
+
+export interface PermissionItem {
+  key: string;
+  label: string;
+}
+
+export interface UserPermissions {
+  user_id: string;
+  permissions: Record<string, boolean>;
+}
+
+export interface PermissionRequestItem {
+  id: string;
+  user_id: string;
+  full_name: string;
+  email: string;
+  permission_key: string;
+  permission_label: string;
+  reason: string;
+  status: "PENDING" | "APPROVED" | "REJECTED";
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+  created_at: string;
+}
+
+export async function getMyPermissionRequests(): Promise<PermissionRequestItem[]> {
+  return authenticatedRequest<PermissionRequestItem[]>(
+    "/api/permission-requests/mine"
+  );
+}
+
+export async function submitPermissionRequest(
+  permissionKey: string,
+  reason: string
+): Promise<PermissionRequestItem> {
+  return authenticatedRequest<PermissionRequestItem>(
+    "/api/permission-requests",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        permission_key: permissionKey,
+        reason,
+      }),
+    }
+  );
+}
+
+export async function getAllPermissionRequests(
+  requestStatus: "PENDING" | "APPROVED" | "REJECTED" = "PENDING"
+): Promise<PermissionRequestItem[]> {
+  return authenticatedRequest<PermissionRequestItem[]>(
+    `/api/permission-requests?status=${requestStatus}`
+  );
+}
+
+export async function reviewPermissionRequest(
+  requestId: string,
+  decision: "APPROVE" | "REJECT",
+  reviewNote?: string
+): Promise<PermissionRequestItem> {
+  return authenticatedRequest<PermissionRequestItem>(
+    `/api/permission-requests/${requestId}/review`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        decision,
+        review_note: reviewNote || null,
+      }),
+    }
+  );
+}
+
+export async function getUserPermissions(
+  userId: string
+): Promise<UserPermissions> {
+  return authenticatedRequest<UserPermissions>(
+    `/api/permissions/${userId}`
+  );
+}
+
+export async function updateUserPermission(
+  userId: string,
+  permissionKey: string,
+  isEnabled: boolean
+): Promise<UserPermissions> {
+  return authenticatedRequest<UserPermissions>(
+    `/api/permissions/${userId}`,
+    {
+      method: "PUT",
+      body: JSON.stringify({
+        permission_key: permissionKey,
+        is_enabled: isEnabled,
+      }),
+    }
+  );
 }
