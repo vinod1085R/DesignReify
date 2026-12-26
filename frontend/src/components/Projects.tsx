@@ -18,12 +18,10 @@ import {
   createProject,
   updateProject,
   deleteProject,
-  getClients,
   type ProjectRecord,
   type ProjectPayload,
   type ProjectType,
   type ProjectStatus,
-  type ClientRecord,
 } from "../services/api";
 
 const projectTypes: ProjectType[] = [
@@ -45,7 +43,10 @@ const projectStatuses: ProjectStatus[] = [
 ];
 
 const emptyForm: ProjectPayload = {
-  client_id: "",
+  client_name: "",
+  client_phone: "",
+  client_email: "",
+  client_address: "",
   name: "",
   project_type: "Apartment",
   location: "",
@@ -79,7 +80,6 @@ function formatCurrency(value: string | number) {
 
 export default function Projects() {
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
-  const [clients, setClients] = useState<ClientRecord[]>([]);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -109,17 +109,6 @@ export default function Projects() {
     }
   }, [search, statusFilter, typeFilter]);
 
-  const loadClients = useCallback(async () => {
-    try {
-      const data = await getClients();
-      setClients(data);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to load clients."
-      );
-    }
-  }, []);
-
   useEffect(() => {
     void loadClients();
   }, [loadClients]);
@@ -143,7 +132,10 @@ export default function Projects() {
     setEditingId(project.id);
 
     setForm({
-      client_id: project.client_id,
+      client_name: project.client_name ?? "",
+      client_phone: project.client_phone ?? "",
+      client_email: project.client_email ?? "",
+      client_address: project.client_address ?? "",
       name: project.name,
       project_type: project.project_type,
       location: project.location ?? "",
@@ -169,6 +161,10 @@ export default function Projects() {
       ...form,
       name: form.name.trim(),
       location: form.location?.trim() || null,
+      client_name: form.client_name?.trim() || null,
+      client_phone: form.client_phone?.trim() || null,
+      client_email: form.client_email?.trim() || null,
+      client_address: form.client_address?.trim() || null,
       description: form.description?.trim() || null,
       budget: Number(form.budget),
       start_date: form.start_date || null,
@@ -225,11 +221,6 @@ export default function Projects() {
   const completedCount = projects.filter(
     (project) => project.status === "Completed"
   ).length;
-
-  function getClientName(clientId: string) {
-    return clients.find((client) => client.id === clientId)?.name
-      ?? "Unknown client";
-  }
 
   return (
     <div className="max-w-[1800px] mx-auto">
@@ -435,7 +426,7 @@ export default function Projects() {
                     </td>
 
                     <td className="px-5 py-4 text-sm text-[#666666]">
-                      {getClientName(project.client_id)}
+                      {project.client_name || "—"}
                     </td>
 
                     <td className="px-5 py-4 text-sm font-medium text-[#292929]">
@@ -510,7 +501,7 @@ export default function Projects() {
                   {editingId ? "Edit Project" : "Create New Project"}
                 </h2>
                 <p className="text-xs text-[#999999] mt-1">
-                  Enter project details and assign a client.
+                  Enter project and client details.
                 </p>
               </div>
 
@@ -545,23 +536,9 @@ export default function Projects() {
 
                 <div>
                   <label className="block text-sm mb-2 text-[#555555]">
-                    Client *
+                    Client Name
                   </label>
-                  <select
-                    required
-                    value={form.client_id}
-                    onChange={(e) =>
-                      setForm({ ...form, client_id: e.target.value })
-                    }
-                    className={inputClass}
-                  >
-                    <option value="">Select client</option>
-                    {clients.map((client) => (
-                      <option key={client.id} value={client.id}>
-                        {client.name}
-                      </option>
-                    ))}
-                  </select>
+                  <input value={form.client_name ?? ""} onChange={(e) => setForm({ ...form, client_name: e.target.value })} className={inputClass} placeholder="Client / company name" />
                 </div>
 
                 <div>
@@ -585,6 +562,12 @@ export default function Projects() {
                 </div>
 
               </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input value={form.client_phone ?? ""} onChange={(e) => setForm({ ...form, client_phone: e.target.value })} className={inputClass} placeholder="Client phone" />
+                <input type="email" value={form.client_email ?? ""} onChange={(e) => setForm({ ...form, client_email: e.target.value })} className={inputClass} placeholder="Client email" />
+              </div>
+              <textarea rows={2} value={form.client_address ?? ""} onChange={(e) => setForm({ ...form, client_address: e.target.value })} className={inputClass} placeholder="Client address (optional)" />
 
               <div>
                 <label className="block text-sm mb-2 text-[#555555]">
@@ -725,7 +708,7 @@ export default function Projects() {
 
                 <button
                   type="submit"
-                  disabled={saving || clients.length === 0}
+                  disabled={saving}
                   className="px-6 py-3 rounded-xl bg-[#F77F73] hover:bg-[#eb7166] text-white text-sm disabled:opacity-50"
                 >
                   {saving
