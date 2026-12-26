@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import UserManagement from "./components/UserManagement";
-import Clients from "./components/Clients";
 import Projects from "./components/Projects";
 import {
   login as apiLogin,
@@ -60,7 +59,6 @@ type NavigationItem = {
 
 const navigation: NavigationItem[] = [
   { label: "Dashboard", icon: LayoutDashboard },
-  { label: "Clients", icon: Users },
   { label: "Projects", icon: FolderKanban },
   { label: "Accounts", icon: Wallet },
   { label: "Billing", icon: ReceiptText },
@@ -1300,7 +1298,6 @@ const visibleNavigation = navigation;
     
   </div>
   )}
-{activeTab === "Clients" && <Clients />}
 {activeTab === "Projects" && <Projects />}
 
 <div
@@ -1312,7 +1309,6 @@ const visibleNavigation = navigation;
 >
   </div>
         <div className={`${activeTab === "User Management" ||
-                            activeTab === "Clients" ||
                             activeTab === "Projects" ? "hidden" : ""} p-5 md:p-7 lg:p-8 max-w-[1800px] mx-auto`}>
 
           {/* WELCOME */}
