@@ -123,7 +123,7 @@ export default function Projects() {
     return () => window.clearTimeout(timer);
   }, [loadProjects]);
 
-  async function openDetails(project: ProjectRecord) {\n    setDetailProject(project);\n    try {\n      const [transactions, invoices] = await Promise.all([getTransactions({ project_id: project.id }), getBillingDocuments()]);\n      setDetailTransactions(transactions);\n      setDetailInvoices(invoices.filter((item) => item.project_id === project.id));\n    } catch (err) {\n      setError(err instanceof Error ? err.message : "Unable to load project history.");\n    }\n  }\n\n  function openAddForm() {
+  async function openDetails(project: ProjectRecord) {\n    setDetailProject(project);\n    try {\n      const [transactions, invoices] = await Promise.all([getTransactions({ project_id: project.id }).catch(() => []), getBillingDocuments().catch(() => [])]);\n      setDetailTransactions(transactions);\n      setDetailInvoices(invoices.filter((item) => item.project_id === project.id));\n    } catch (err) {\n      setError(err instanceof Error ? err.message : "Unable to load project history.");\n    }\n  }\n\n  function openAddForm() {
     setEditingId(null);
     setForm(emptyForm);
     setError("");
