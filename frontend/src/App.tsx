@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import UserManagement from "./components/UserManagement";
 import Projects from "./components/Projects";
 import Accounts from "./components/Accounts";
+import Dashboard from "./components/Dashboard";
+import Reports from "./components/Reports";
 import {
   login as apiLogin,
   logout as apiLogout,
@@ -1301,6 +1303,8 @@ const visibleNavigation = navigation;
   )}
 {activeTab === "Projects" && <Projects />}
 {activeTab === "Accounts" && <Accounts />}
+{activeTab === "Dashboard" && <Dashboard />}
+{activeTab === "Reports" && <Reports />}
 
 <div
   className={`${
