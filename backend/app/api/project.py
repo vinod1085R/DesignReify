@@ -1,16 +1,29 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user, get_db
 from app.models.project import Project
+from app.models.transaction import FinancialTransaction
 from app.models.user import User
 from app.schemas.project import ProjectCreate, ProjectResponse, ProjectUpdate
 from app.services.permission_service import has_permission
 
 router = APIRouter(prefix="/api/projects", tags=["Projects"])
+
+
+def _with_financials(db: Session, project: Project):
+    totals = db.execute(select(
+        func.coalesce(func.sum(FinancialTransaction.amount).filter(FinancialTransaction.transaction_type == "income"), 0),
+        func.coalesce(func.sum(FinancialTransaction.amount).filter(FinancialTransaction.transaction_type == "expense"), 0),
+    ).where(FinancialTransaction.project_id == project.id)).one()
+    received, spent = totals
+    return {**{column.key: getattr(project, column.key) for column in Project.__table__.columns},
+            "total_received": received, "total_expenditure": spent,
+            "pending_from_client": project.budget - received,
+            "project_cash_balance": received - spent}
 
 
 def require(db: Session, user: User, permission: str) -> None:
@@ -34,7 +47,8 @@ def list_projects(q: str | None = Query(default=None, max_length=100),
         stmt = stmt.where(Project.status == project_status)
     if project_type:
         stmt = stmt.where(Project.project_type == project_type)
-    return list(db.scalars(stmt.order_by(Project.created_at.desc()).offset(skip).limit(limit)).all())
+    records = list(db.scalars(stmt.order_by(Project.created_at.desc()).offset(skip).limit(limit)).all())
+    return [_with_financials(db, project) for project in records]
 
 
 @router.post("", response_model=ProjectResponse, status_code=status.HTTP_201_CREATED)
