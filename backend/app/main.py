@@ -23,6 +23,8 @@ app.include_router(users_router)
 app.include_router(projects_router)
 app.include_router(accounting_router)
 app.include_router(billing_router)
+app.include_router(dashboard_router)
+app.include_router(reports_router)
 
 @app.get("/")
 def home():
