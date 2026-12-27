@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { ArrowDownRight, ArrowUpRight, RefreshCw, Wallet } from "lucide-react";
-import { getAccountingSummary, getProjects, getTransactions, type AccountingSummary, type ProjectRecord, type TransactionRecord } from "../services/api";
+import { RefreshCw } from "lucide-react";
+import { getDashboardOverview, type DashboardOverview } from "../services/api";
 const money=(v:number|string)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(v||0));
 export default function Dashboard(){
- const [summary,setSummary]=useState<AccountingSummary>({total_income:0,total_expense:0,net_balance:0});const [projects,setProjects]=useState<ProjectRecord[]>([]);const [transactions,setTransactions]=useState<TransactionRecord[]>([]);const [error,setError]=useState("");
- async function load(){try{const [s,p,t]=await Promise.all([getAccountingSummary(),getProjects(),getTransactions()]);setSummary(s);setProjects(p);setTransactions(t.slice(0,6));setError("");}catch(e){setError(e instanceof Error?e.message:"Unable to load dashboard.");}}
+ const [data,setData]=useState<DashboardOverview|null>(null);const [error,setError]=useState("");
+ async function load(){try{setData(await getDashboardOverview());setError("");}catch(e){setError(e instanceof Error?e.message:"Unable to load dashboard.");}}
  useEffect(()=>{void load();},[]);
- const outstanding=projects.reduce((n,p)=>n+Number(p.pending_from_client??p.budget),0);
+ const summary=data?.summary??{total_income:0,total_expense:0,net_balance:0};const projects=data?.projects??[];const transactions=data?.recent_transactions??[];const outstanding=projects.reduce((n,p)=>n+Number(p.pending_from_client??p.budget),0);
  return <div className="p-5 md:p-7 lg:p-8 max-w-[1800px] mx-auto space-y-6"><div className="flex items-center justify-between"><div><p className="text-sm text-[#999]">Live business overview</p><h1 className="text-2xl font-semibold">Dashboard</h1></div><button onClick={()=>void load()} className="rounded-xl border p-3"><RefreshCw size={17}/></button></div>{error&&<p className="rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[["Total Income",summary.total_income],["Total Expenses",summary.total_expense],["Net Cash Balance",summary.net_balance],["Pending from Clients",outstanding]].map(([label,value])=><div key={String(label)} className="rounded-2xl border border-[#ECEAE7] bg-white p-5"><p className="text-sm text-[#888]">{label}</p><p className="mt-2 text-2xl font-semibold">{money(value as number)}</p></div>)}</div>
  <div className="grid gap-5 xl:grid-cols-2"><section className="rounded-2xl border bg-white p-5"><h2 className="mb-4 font-semibold">Recent transactions</h2><div className="space-y-3">{transactions.map(t=><div key={t.id} className="flex items-center justify-between border-b border-[#F0EFED] pb-3"><div><p className="text-sm font-medium">{t.category}</p><p className="text-xs text-[#999]">{t.transaction_date} · {t.description||t.transaction_type}</p></div><p className={t.transaction_type==="income"?"text-sm font-semibold text-green-600":"text-sm font-semibold text-red-500"}>{t.transaction_type==="income"?"+":"−"} {money(t.amount)}</p></div>)}{!transactions.length&&<p className="py-8 text-center text-sm text-[#999]">No transactions recorded yet.</p>}</div></section>
