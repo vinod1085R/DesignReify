@@ -23,15 +23,6 @@ const AVAILABLE_PERMISSIONS = [
     ],
   },
   {
-    module: "Clients",
-    permissions: [
-      { key: "clients.view", label: "View Clients" },
-      { key: "clients.create", label: "Create Clients" },
-      { key: "clients.edit", label: "Edit Clients" },
-      { key: "clients.delete", label: "Delete Clients" },
-    ],
-  },
-  {
     module: "Projects",
     permissions: [
       { key: "projects.view", label: "View Projects" },
@@ -45,6 +36,7 @@ const AVAILABLE_PERMISSIONS = [
     permissions: [
       { key: "accounts.view", label: "View Accounts" },
       { key: "accounts.create", label: "Create Accounts" },
+      { key: "accounts.edit", label: "Edit Accounts" },
       { key: "accounts.correct", label: "Correct Accounts" },
       { key: "accounts.delete", label: "Delete Accounts" },
     ],
@@ -65,22 +57,7 @@ const AVAILABLE_PERMISSIONS = [
       { key: "reports.export", label: "Export Reports" },
     ],
   },
-  {
-    module: "User Management",
-    permissions: [
-      { key: "users.view", label: "View Users" },
-      { key: "users.create", label: "Create Users" },
-      { key: "users.edit", label: "Edit Users" },
-      { key: "users.deactivate", label: "Deactivate Users" },
-      { key: "users.manage_permissions", label: "Manage Permissions" },
-    ],
-  },
-  {
-    module: "Security",
-    permissions: [
-      { key: "security.view_audit_logs", label: "View Audit Logs" },
-    ],
-  },
+
 ];
 
 export default function WorkerPermissions() {
