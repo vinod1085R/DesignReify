@@ -67,7 +67,7 @@ def get_project(project_id: uuid.UUID, db: Session = Depends(get_db), user: User
     project = db.get(Project, project_id)
     if project is None:
         raise HTTPException(status_code=404, detail="Project not found.")
-    return project
+    return _with_financials(db, project)
 
 
 @router.patch("/{project_id}", response_model=ProjectResponse)
@@ -86,7 +86,7 @@ def update_project(project_id: uuid.UUID, payload: ProjectUpdate,
         setattr(project, key, value)
     db.commit()
     db.refresh(project)
-    return project
+    return _with_financials(db, project)
 
 
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
