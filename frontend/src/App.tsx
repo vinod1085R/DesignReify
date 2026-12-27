@@ -1316,8 +1316,7 @@ const visibleNavigation = navigation;
   } p-5 md:p-7 lg:p-8 max-w-[1800px] mx-auto`}
 >
   </div>
-        <div className={`${activeTab === "User Management" ||
-                            activeTab === "Projects" || activeTab === "Accounts" ? "hidden" : ""} p-5 md:p-7 lg:p-8 max-w-[1800px] mx-auto`}>
+        <div className={`${["User Management", "Projects", "Accounts", "Dashboard", "Reports", "Billing"].includes(activeTab) ? "hidden" : ""} p-5 md:p-7 lg:p-8 max-w-[1800px] mx-auto`}>
 
           {/* WELCOME */}
 
