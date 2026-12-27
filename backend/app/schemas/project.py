@@ -71,3 +71,7 @@ class ProjectResponse(BaseModel):
     description: str | None
     created_at: datetime
     updated_at: datetime
+    total_received: Decimal = Decimal('0.00')
+    total_expenditure: Decimal = Decimal('0.00')
+    pending_from_client: Decimal = Decimal('0.00')
+    project_cash_balance: Decimal = Decimal('0.00')
