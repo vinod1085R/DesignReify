@@ -20,7 +20,7 @@ export default function Accounts() {
   const [description,setDescription]=useState("");
   const [error,setError]=useState("");
   const [busy,setBusy]=useState(false);
-  async function load(){ setBusy(true); setError(""); try { const [h,p,t,s]=await Promise.all([getAccountHolders(),getProjects(),getTransactions(),getAccountingSummary()]); setHolders(h);setProjects(p);setRows(t);setSummary(s); } catch(e){setError(e instanceof Error?e.message:"Unable to load accounts.");} finally{setBusy(false);} }
+  async function load(){ setBusy(true); setError(""); try { const [h,p,t,s]=await Promise.all([getAccountHolders(),getProjects().catch(()=>[]),getTransactions(),getAccountingSummary()]); setHolders(h);setProjects(p);setRows(t);setSummary(s); } catch(e){setError(e instanceof Error?e.message:"Unable to load accounts.");} finally{setBusy(false);} }
   useEffect(()=>{void load();},[]);
   async function addHolder(){ if(!holderName.trim())return; try{await createAccountHolder(holderName.trim());setHolderName("");await load();}catch(e){setError(e instanceof Error?e.message:"Unable to add account holder.");} }
   async function save(e:React.FormEvent){e.preventDefault(); if(!category.trim()||Number(amount)<=0)return; try{await createTransaction({transaction_type:kind,category:category.trim(),amount,transaction_date:date,project_id:projectId||null,account_holder_id:holderId||null,description:description||null,reference:null});setCategory("");setAmount("");setDescription("");await load();}catch(e){setError(e instanceof Error?e.message:"Unable to save entry.");} }
