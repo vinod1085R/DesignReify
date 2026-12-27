@@ -393,7 +393,7 @@ export default function Projects() {
                 <tr>
                   <th className="px-5 py-4 font-medium">PROJECT</th>
                   <th className="px-5 py-4 font-medium">CLIENT</th>
-                  <th className="px-5 py-4 font-medium">BUDGET</th>
+                  <th className="px-5 py-4 font-medium">CONTRACT</th>\n                  <th className="px-5 py-4 font-medium">RECEIVED</th>\n                  <th className="px-5 py-4 font-medium">SPENT</th>\n                  <th className="px-5 py-4 font-medium">PENDING</th>
                   <th className="px-5 py-4 font-medium">TIMELINE</th>
                   <th className="px-5 py-4 font-medium">STATUS</th>
                   <th className="px-5 py-4 font-medium">PROGRESS</th>
