@@ -20,13 +20,13 @@ import {
   updateProject,
   deleteProject,
   getTransactions,
-  getBillingDocuments,
+  getBillingDocuments,\n  getAccountHolders,
   type ProjectRecord,
   type ProjectPayload,
   type ProjectType,
   type ProjectStatus,
   type TransactionRecord,
-  type BillingDocumentRecord,
+  type BillingDocumentRecord,\n  type AccountHolderRecord,
 } from "../services/api";
 
 const projectTypes: ProjectType[] = [
@@ -96,7 +96,7 @@ export default function Projects() {
 
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<ProjectPayload>(emptyForm);\n  const [detailProject, setDetailProject] = useState<ProjectRecord | null>(null);\n  const [detailTransactions, setDetailTransactions] = useState<TransactionRecord[]>([]);\n  const [detailInvoices, setDetailInvoices] = useState<BillingDocumentRecord[]>([]);
+  const [form, setForm] = useState<ProjectPayload>(emptyForm);\n  const [detailProject, setDetailProject] = useState<ProjectRecord | null>(null);\n  const [detailTransactions, setDetailTransactions] = useState<TransactionRecord[]>([]);\n  const [detailInvoices, setDetailInvoices] = useState<BillingDocumentRecord[]>([]);\n  const [detailHolders, setDetailHolders] = useState<AccountHolderRecord[]>([]);
 
   const loadProjects = useCallback(async () => {
     setLoading(true);
@@ -123,7 +123,7 @@ export default function Projects() {
     return () => window.clearTimeout(timer);
   }, [loadProjects]);
 
-  async function openDetails(project: ProjectRecord) {\n    setDetailProject(project);\n    try {\n      const [transactions, invoices] = await Promise.all([getTransactions({ project_id: project.id }).catch(() => []), getBillingDocuments().catch(() => [])]);\n      setDetailTransactions(transactions);\n      setDetailInvoices(invoices.filter((item) => item.project_id === project.id));\n    } catch (err) {\n      setError(err instanceof Error ? err.message : "Unable to load project history.");\n    }\n  }\n\n  function openAddForm() {
+  async function openDetails(project: ProjectRecord) {\n    setDetailProject(project);\n    try {\n      const [transactions, invoices, holders] = await Promise.all([getTransactions({ project_id: project.id }).catch(() => []), getBillingDocuments().catch(() => []), getAccountHolders().catch(() => [])]);\n      setDetailTransactions(transactions);\n      setDetailInvoices(invoices.filter((item) => item.project_id === project.id));\n      setDetailHolders(holders);\n    } catch (err) {\n      setError(err instanceof Error ? err.message : "Unable to load project history.");\n    }\n  }\n\n  function openAddForm() {
     setEditingId(null);
     setForm(emptyForm);
     setError("");
@@ -496,7 +496,7 @@ export default function Projects() {
           <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-xl p-6">
             <div className="flex items-start justify-between mb-5"><div><h2 className="text-xl font-semibold">{detailProject.name}</h2><p className="text-sm text-[#999] mt-1">{detailProject.client_name || "No client"} · Project financial details</p></div><button onClick={()=>setDetailProject(null)}><X size={20}/></button></div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">{[["Contract",detailProject.budget],["Received",detailProject.total_received??0],["Expenditure",detailProject.total_expenditure??0],["Pending",detailProject.pending_from_client??detailProject.budget]].map(([label,value])=><div key={String(label)} className="rounded-xl bg-[#F7F6F3] p-4"><p className="text-xs text-[#888]">{label}</p><p className="mt-1 font-semibold">{formatCurrency(value as string|number)}</p></div>)}</div>
-            <h3 className="font-semibold mb-3">Payment & expense history</h3><div className="overflow-x-auto mb-6"><table className="w-full text-sm text-left"><thead className="bg-[#F7F6F3] text-xs"><tr>{["Date","Type","Category","Amount","Account Holder"].map(x=><th className="p-3" key={x}>{x}</th>)}</tr></thead><tbody>{detailTransactions.map(t=><tr key={t.id} className="border-t"><td className="p-3">{t.transaction_date}</td><td className="p-3 capitalize">{t.transaction_type}</td><td className="p-3">{t.category}</td><td className="p-3">{formatCurrency(t.amount)}</td><td className="p-3">{t.account_holder_id||"—"}</td></tr>)}{!detailTransactions.length&&<tr><td colSpan={5} className="p-5 text-center text-[#999]">No linked financial entries.</td></tr>}</tbody></table></div>
+            <h3 className="font-semibold mb-3">Payment & expense history</h3><div className="overflow-x-auto mb-6"><table className="w-full text-sm text-left"><thead className="bg-[#F7F6F3] text-xs"><tr>{["Date","Type","Category","Amount","Account Holder"].map(x=><th className="p-3" key={x}>{x}</th>)}</tr></thead><tbody>{detailTransactions.map(t=><tr key={t.id} className="border-t"><td className="p-3">{t.transaction_date}</td><td className="p-3 capitalize">{t.transaction_type}</td><td className="p-3">{t.category}</td><td className="p-3">{formatCurrency(t.amount)}</td><td className="p-3">{detailHolders.find((holder) => holder.id === t.account_holder_id)?.name || "—"}</td></tr>)}{!detailTransactions.length&&<tr><td colSpan={5} className="p-5 text-center text-[#999]">No linked financial entries.</td></tr>}</tbody></table></div>
             <h3 className="font-semibold mb-3">Related billing documents</h3><div className="space-y-2">{detailInvoices.map(d=><div key={d.id} className="flex justify-between rounded-xl border p-3 text-sm"><span>{d.document_number} · {d.document_type.replaceAll("_"," ")}</span><span className="font-medium">{formatCurrency(d.total_amount)}</span></div>)}{!detailInvoices.length&&<p className="text-sm text-[#999]">No related invoices or quotations.</p>}</div>
           </div>
         </div>
