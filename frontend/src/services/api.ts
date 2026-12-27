@@ -474,3 +474,8 @@ export type BillingDocumentType = "GST_INVOICE" | "PERFORMANCE_INVOICE" | "QUOTA
 export interface BillingDocumentRecord { id:string; document_type:BillingDocumentType; document_number:string; client_name:string; client_email:string|null; client_address:string|null; project_id:string|null; issue_date:string; due_date:string|null; subtotal:string; tax_rate:string; tax_amount:string; total_amount:string; status:string; notes:string|null; created_at:string; }
 export const getBillingDocuments = () => authenticatedRequest<BillingDocumentRecord[]>("/api/billing/documents");
 export const createBillingDocument = (data: {document_type:BillingDocumentType;client_name:string;client_email:string|null;client_address:string|null;project_id:string|null;issue_date:string;due_date:string|null;subtotal:number;tax_rate:number;status:"Draft"|"Issued"|"Paid"|"Partially Paid"|"Cancelled";notes:string|null}) => authenticatedRequest<BillingDocumentRecord>("/api/billing/documents",{method:"POST",body:JSON.stringify(data)});
+
+export interface DashboardOverview { summary: AccountingSummary; projects: (ProjectRecord & {total_received:string;total_expenditure:string;pending_from_client:string;project_cash_balance:string})[]; recent_transactions: {id:string;category:string;transaction_type:"income"|"expense";amount:string;transaction_date:string;description:string|null}[]; }
+export const getDashboardOverview = () => authenticatedRequest<DashboardOverview>("/api/dashboard/overview");
+export interface ReportsData { account_holders:{id:string;name:string;is_active:boolean}[]; projects:{id:string;name:string}[]; transactions:TransactionRecord[]; }
+export const getReportsData = () => authenticatedRequest<ReportsData>("/api/reports/data");
