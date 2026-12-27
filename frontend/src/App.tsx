@@ -4,6 +4,7 @@ import Projects from "./components/Projects";
 import Accounts from "./components/Accounts";
 import Dashboard from "./components/Dashboard";
 import Reports from "./components/Reports";
+import Billing from "./components/Billing";
 import {
   login as apiLogin,
   logout as apiLogout,
@@ -1305,6 +1306,7 @@ const visibleNavigation = navigation;
 {activeTab === "Accounts" && <Accounts />}
 {activeTab === "Dashboard" && <Dashboard />}
 {activeTab === "Reports" && <Reports />}
+{activeTab === "Billing" && <Billing />}
 
 <div
   className={`${
