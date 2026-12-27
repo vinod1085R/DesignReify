@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, RefreshCw, Wallet } from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
 import { createAccountHolder, createTransaction, getAccountHolders, getProjects, getTransactions, getAccountingSummary, type AccountHolderRecord, type ProjectRecord, type TransactionRecord, type AccountingSummary } from "../services/api";
 
 const money = (v: number | string) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(v || 0));
