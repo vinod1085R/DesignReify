@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import UserManagement from "./components/UserManagement";
 import Projects from "./components/Projects";
+import Accounts from "./components/Accounts";
 import {
   login as apiLogin,
   logout as apiLogout,
@@ -1299,6 +1300,7 @@ const visibleNavigation = navigation;
   </div>
   )}
 {activeTab === "Projects" && <Projects />}
+{activeTab === "Accounts" && <Accounts />}
 
 <div
   className={`${
@@ -1309,7 +1311,7 @@ const visibleNavigation = navigation;
 >
   </div>
         <div className={`${activeTab === "User Management" ||
-                            activeTab === "Projects" ? "hidden" : ""} p-5 md:p-7 lg:p-8 max-w-[1800px] mx-auto`}>
+                            activeTab === "Projects" || activeTab === "Accounts" ? "hidden" : ""} p-5 md:p-7 lg:p-8 max-w-[1800px] mx-auto`}>
 
           {/* WELCOME */}
 
