@@ -8,4 +8,4 @@ from app.models.billing import BillingDocument
 from app.models.registration import PlatformSettings, RegistrationRequest, EmailVerificationToken
 
 __all__ = ["User", "UserRole", "UserPermission", "PermissionRequest", "AuditLog",
-           "PlatformSettings", "RegistrationRequest", "EmailVerificationToken", "Project", "AccountHolder", "FinancialTransaction"]
+           "PlatformSettings", "RegistrationRequest", "EmailVerificationToken", "Project", "AccountHolder", "FinancialTransaction", "BillingDocument"]
