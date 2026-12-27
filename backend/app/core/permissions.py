@@ -6,16 +6,6 @@ PERMISSION_GROUPS = {
         },
     },
 
-    "clients": {
-        "label": "Clients",
-        "permissions": {
-            "clients.view": "View clients",
-            "clients.create": "Create clients",
-            "clients.edit": "Edit clients",
-            "clients.delete": "Delete clients",
-        },
-    },
-
     "projects": {
         "label": "Projects",
         "permissions": {
