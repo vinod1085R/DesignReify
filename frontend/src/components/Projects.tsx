@@ -109,9 +109,6 @@ export default function Projects() {
     }
   }, [search, statusFilter, typeFilter]);
 
-  useEffect(() => {
-    void loadClients();
-  }, [loadClients]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
