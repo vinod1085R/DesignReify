@@ -458,3 +458,14 @@ export async function deleteProject(id: string): Promise<void> {
     { method: "DELETE" }
   );
 }
+
+export interface AccountHolderRecord { id: string; name: string; notes: string | null; is_active: boolean; created_at: string; }
+export interface TransactionRecord { id: string; project_id: string | null; account_holder_id: string | null; transaction_type: "income" | "expense"; category: string; amount: string; transaction_date: string; description: string | null; reference: string | null; }
+export interface AccountingSummary { total_income: number; total_expense: number; net_balance: number; }
+export type TransactionPayload = Omit<TransactionRecord, "id">;
+export const getAccountHolders = () => authenticatedRequest<AccountHolderRecord[]>("/api/account-holders");
+export const createAccountHolder = (name: string) => authenticatedRequest<AccountHolderRecord>("/api/account-holders", { method: "POST", body: JSON.stringify({ name }) });
+export const updateAccountHolder = (id: string, data: Partial<Pick<AccountHolderRecord, "name" | "is_active" | "notes">>) => authenticatedRequest<AccountHolderRecord>(`/api/account-holders/${id}`, { method: "PATCH", body: JSON.stringify(data) });
+export const getTransactions = () => authenticatedRequest<TransactionRecord[]>("/api/transactions");
+export const createTransaction = (data: Omit<TransactionPayload, "id">) => authenticatedRequest<TransactionRecord>("/api/transactions", { method: "POST", body: JSON.stringify(data) });
+export const getAccountingSummary = () => authenticatedRequest<AccountingSummary>("/api/accounting/summary");
