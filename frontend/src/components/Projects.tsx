@@ -11,7 +11,6 @@ import {
   CalendarDays,
   IndianRupee,
   BriefcaseBusiness,
-  Eye,
 } from "lucide-react";
 
 import {
@@ -486,6 +485,13 @@ export default function Projects() {
 
                     <td className="px-5 py-4">
                       <div className="flex justify-end gap-3">
+                        <button
+                          onClick={() => void openDetails(project)}
+                          className="text-[#777777] hover:text-[#F77F73]"
+                          title="View financial details"
+                        >
+                          <Eye size={17} />
+                        </button>
                         <button
                           onClick={() => openEditForm(project)}
                           className="text-[#777777] hover:text-[#F77F73]"
