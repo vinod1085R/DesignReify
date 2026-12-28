@@ -12,6 +12,7 @@ from app.services.permission_service import has_permission
 
 router = APIRouter(prefix="/api/billing", tags=["Billing"])
 PREFIX = {"GST_INVOICE":"DR", "PERFORMANCE_INVOICE":"PF", "QUOTATION":"QTN", "IGST_INVOICE":"IGST", "PURCHASE_BILL":"PB"}
+CENT = Decimal("0.01")
 
 def require(db: Session, user: User, key: str):
     if not has_permission(db, user, key):
@@ -34,9 +35,22 @@ def create_document(payload: BillingDocumentCreate, db: Session = Depends(get_db
     require(db, user, "billing.create")
     if payload.project_id and db.get(Project, payload.project_id) is None:
         raise HTTPException(status_code=404, detail="Project not found.")
-    tax = (payload.subtotal * payload.tax_rate / Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    total = payload.subtotal + tax
-    doc = BillingDocument(**payload.model_dump(), document_number=next_number(db, payload.document_type), tax_amount=tax, total_amount=total)
+    subtotal = sum((item.amount for item in payload.line_items), Decimal("0.00")).quantize(CENT, rounding=ROUND_HALF_UP)
+    cgst = sgst = igst = Decimal("0.00")
+    if payload.document_type in ("GST_INVOICE", "PERFORMANCE_INVOICE"):
+        cgst = (subtotal * Decimal("0.09")).quantize(CENT, rounding=ROUND_HALF_UP)
+        sgst = (subtotal * Decimal("0.09")).quantize(CENT, rounding=ROUND_HALF_UP)
+        rate = Decimal("18.00")
+    elif payload.document_type == "IGST_INVOICE":
+        igst = (subtotal * Decimal("0.18")).quantize(CENT, rounding=ROUND_HALF_UP)
+        rate = Decimal("18.00")
+    else:
+        rate = Decimal("0.00")
+    tax = cgst + sgst + igst
+    values = payload.model_dump(exclude={"line_items"})
+    doc = BillingDocument(**values, line_items=[item.model_dump(mode="json") for item in payload.line_items],
+        subtotal=subtotal, tax_rate=rate, tax_amount=tax, cgst_amount=cgst, sgst_amount=sgst,
+        igst_amount=igst, total_amount=subtotal + tax, document_number=next_number(db, payload.document_type))
     db.add(doc)
     try:
         db.commit()
