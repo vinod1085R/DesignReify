@@ -3,10 +3,8 @@ import { Plus, Printer, RefreshCw, Trash2, FileText } from "lucide-react";
 import { createBillingDocument, updateBillingDocument, deleteBillingDocument, getBillingDocuments, getProjects, type BillingDocumentRecord, type BillingDocumentType, type ProjectRecord } from "../services/api";
 
 const money=(v:string|number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(v||0));
+const types:{value:BillingDocumentType;label:string}[]=[
  {value:"GST_INVOICE",label:"Sales Bill"},{value:"PERFORMANCE_INVOICE",label:"Proforma Invoice"}
- {value:"GST_INVOICE",label:"GST Sale Invoice"},{value:"IGST_INVOICE",label:"IGST Sale Invoice"},
- {value:"PERFORMANCE_INVOICE",label:"Proforma Invoice"},{value:"QUOTATION",label:"Quotation"},
- {value:"PURCHASE_BILL",label:"Purchase Bill Record"}
 ];
 const input="w-full rounded-xl border border-[#E8E5DF] bg-white px-3.5 py-3 text-sm outline-none transition focus:border-[#D77C68] focus:ring-2 focus:ring-[#D77C68]/10";
 const safe=(v:unknown)=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
