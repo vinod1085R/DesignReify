@@ -490,6 +490,8 @@ export const createBillingDocument = (data: {
   line_items:{description:string;details:string|null;amount:number}[];
   status:"Draft"|"Issued"|"Paid"|"Partially Paid"|"Cancelled"; notes:string|null;
 }) => authenticatedRequest<BillingDocumentRecord>("/api/billing/documents",{method:"POST",body:JSON.stringify(data)});
+export const updateBillingDocument = (id:string, data: Parameters<typeof createBillingDocument>[0]) => authenticatedRequest<BillingDocumentRecord>(`/api/billing/documents/${id}`,{method:"PATCH",body:JSON.stringify(data)});
+export const deleteBillingDocument = (id:string) => authenticatedRequest<void>(`/api/billing/documents/${id}`,{method:"DELETE"});
 
 export interface DashboardHolderSummary { id: string; name: string; total_income: string; total_expense: string; net_balance: string; }
 export interface DashboardOverview { summary: AccountingSummary; account_holders: DashboardHolderSummary[]; outstanding_total: string; projects: (ProjectRecord & {total_received:string;total_expenditure:string;pending_from_client:string;project_cash_balance:string})[]; recent_transactions: {id:string;category:string;transaction_type:"income"|"expense";amount:string;transaction_date:string;description:string|null}[]; }
