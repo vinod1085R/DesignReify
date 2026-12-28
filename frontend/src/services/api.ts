@@ -472,6 +472,8 @@ export const createAccountHolder = (name: string) => authenticatedRequest<Accoun
 export const updateAccountHolder = (id: string, data: Partial<Pick<AccountHolderRecord, "name" | "is_active" | "notes">>) => authenticatedRequest<AccountHolderRecord>(`/api/account-holders/${id}`, { method: "PATCH", body: JSON.stringify(data) });
 export const getTransactions = (filters: { project_id?: string; account_holder_id?: string; transaction_type?: string; start_date?: string; end_date?: string } = {}) => { const q = new URLSearchParams(); Object.entries(filters).forEach(([k,v]) => { if(v) q.set(k,v); }); return authenticatedRequest<TransactionRecord[]>(`/api/transactions${q.size ? `?${q.toString()}` : ""}`); };
 export const createTransaction = (data: Omit<TransactionPayload, "id">) => authenticatedRequest<TransactionRecord>("/api/transactions", { method: "POST", body: JSON.stringify(data) });
+export const updateTransaction = (id: string, data: Partial<Omit<TransactionPayload, "id">>) => authenticatedRequest<TransactionRecord>(`/api/transactions/${id}`, { method: "PATCH", body: JSON.stringify(data) });
+export const deleteTransaction = (id: string) => authenticatedRequest<void>(`/api/transactions/${id}`, { method: "DELETE" });
 export const getAccountingSummary = (filters: { project_id?: string; account_holder_id?: string; start_date?: string; end_date?: string } = {}) => { const q = new URLSearchParams(); Object.entries(filters).forEach(([k,v]) => { if(v) q.set(k,v); }); return authenticatedRequest<AccountingSummary>(`/api/accounting/summary${q.size ? `?${q.toString()}` : ""}`); };
 
 export type BillingDocumentType = "GST_INVOICE" | "PERFORMANCE_INVOICE" | "QUOTATION" | "IGST_INVOICE" | "PURCHASE_BILL";
