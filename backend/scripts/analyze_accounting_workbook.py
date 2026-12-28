@@ -190,29 +190,52 @@ def main() -> None:
         installment_date = iso_date(val(ws, row, 7))
         installment_mode = text(val(ws, row, 8))
         # First expense block: M description, N amount, O date, P recipient,
-        # Q service, R comments. Second repeated block is retained raw below.
+        # Q service, R comments. Repeated blocks on the right are retained too.
         expense_desc = text(val(ws, row, 13))
         expense_amount = number(val(ws, row, 14))
         expense_date = iso_date(val(ws, row, 15))
         recipient = text(val(ws, row, 16))
         service = text(val(ws, row, 17))
         comments = text(val(ws, row, 18))
-        if project or client or final_amount or installment_amount or expense_amount:
+        # Second installment block: U amount, V date, W mode.
+        installment2_amount = number(val(ws, row, 21))
+        installment2_date = iso_date(val(ws, row, 22))
+        installment2_mode = text(val(ws, row, 23))
+        # Second expense block: Y description, Z amount, AA date, AB recipient,
+        # AC service, AD comments.
+        expense2_desc = text(val(ws, row, 25))
+        expense2_amount = number(val(ws, row, 26))
+        expense2_date = iso_date(val(ws, row, 27))
+        recipient2 = text(val(ws, row, 28))
+        service2 = text(val(ws, row, 29))
+        comments2 = text(val(ws, row, 30))
+        if project or client or final_amount or installment_amount or expense_amount or installment2_amount or expense2_amount:
             raw_project_rows.append({
                 "source_sheet": "Expenses data", "source_row": row,
                 "project": project, "client": client,
                 "finalised_amount_reference_only": str(final_amount) if final_amount is not None else None,
-                "installment_candidate": {
-                    "amount": str(installment_amount) if installment_amount is not None else None,
-                    "date": installment_date, "mode": installment_mode,
-                    "source_columns": "F:H",
-                } if installment_amount is not None else None,
-                "expense_candidate": {
-                    "description": expense_desc, "amount": str(expense_amount) if expense_amount is not None else None,
-                    "date": expense_date, "recipient": recipient, "service": service,
-                    "comments": comments, "source_columns": "M:R",
-                } if expense_amount is not None else None,
-                "note": "Review for overlap before any import; project block is not auto-imported.",
+                "installment_candidates": [
+                    {
+                        "amount": str(a) if a is not None else None,
+                        "date": d, "mode": m, "source_columns": cols,
+                    }
+                    for a, d, m, cols in (
+                        (installment_amount, installment_date, installment_mode, "F:H"),
+                        (installment2_amount, installment2_date, installment2_mode, "U:W"),
+                    ) if a is not None
+                ],
+                "expense_candidates": [
+                    {
+                        "description": desc, "amount": str(a) if a is not None else None,
+                        "date": d, "recipient": who, "service": svc,
+                        "comments": note, "source_columns": cols,
+                    }
+                    for desc, a, d, who, svc, note, cols in (
+                        (expense_desc, expense_amount, expense_date, recipient, service, comments, "M:R"),
+                        (expense2_desc, expense2_amount, expense2_date, recipient2, service2, comments2, "Y:AD"),
+                    ) if a is not None
+                ],
+                "note": "Review for overlap before any import; project blocks are not auto-imported.",
             })
 
     # Flag same-holder/date/amount candidates from different source sheets.
