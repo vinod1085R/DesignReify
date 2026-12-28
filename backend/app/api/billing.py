@@ -59,3 +59,48 @@ def create_document(payload: BillingDocumentCreate, db: Session = Depends(get_db
         raise HTTPException(status_code=409, detail="Unable to reserve the document number. Refresh and retry.")
     db.refresh(doc)
     return doc
+
+
+@router.patch("/documents/{document_id}", response_model=BillingDocumentResponse)
+def update_document(document_id: uuid.UUID, payload: BillingDocumentCreate, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    require(db, user, "billing.edit")
+    doc = db.get(BillingDocument, document_id)
+    if doc is None:
+        raise HTTPException(status_code=404, detail="Billing document not found.")
+    if payload.project_id and db.get(Project, payload.project_id) is None:
+        raise HTTPException(status_code=404, detail="Project not found.")
+    subtotal = sum((item.amount for item in payload.line_items), Decimal("0.00")).quantize(CENT, rounding=ROUND_HALF_UP)
+    cgst = sgst = igst = Decimal("0.00")
+    if payload.document_type in ("GST_INVOICE", "PERFORMANCE_INVOICE"):
+        cgst = (subtotal * Decimal("0.09")).quantize(CENT, rounding=ROUND_HALF_UP)
+        sgst = (subtotal * Decimal("0.09")).quantize(CENT, rounding=ROUND_HALF_UP)
+        rate = Decimal("18.00")
+    elif payload.document_type == "IGST_INVOICE":
+        igst = (subtotal * Decimal("0.18")).quantize(CENT, rounding=ROUND_HALF_UP)
+        rate = Decimal("18.00")
+    else:
+        rate = Decimal("0.00")
+    for key, value in payload.model_dump(exclude={"line_items"}).items():
+        setattr(doc, key, value)
+    doc.line_items = [item.model_dump(mode="json") for item in payload.line_items]
+    doc.subtotal = subtotal
+    doc.tax_rate = rate
+    doc.tax_amount = cgst + sgst + igst
+    doc.cgst_amount = cgst
+    doc.sgst_amount = sgst
+    doc.igst_amount = igst
+    doc.total_amount = subtotal + cgst + sgst + igst
+    db.commit()
+    db.refresh(doc)
+    return doc
+
+
+@router.delete("/documents/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_document(document_id: uuid.UUID, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    require(db, user, "billing.delete")
+    doc = db.get(BillingDocument, document_id)
+    if doc is None:
+        raise HTTPException(status_code=404, detail="Billing document not found.")
+    db.delete(doc)
+    db.commit()
+    return None
