@@ -92,7 +92,7 @@ def main():
                 continue
             budget = Decimal(row["finalised_amount_reference_only"] or "0")
             project = Project(
-                name=name, project_type="Apartment",
+                name=name, project_type="Unclassified",
                 client_name=clean(row.get("client")) or name,
                 budget=max(budget, Decimal("0")),
                 status="Planning",
