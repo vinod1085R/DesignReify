@@ -382,6 +382,10 @@ export interface ProjectRecord {
   project_type: ProjectType;
   location: string | null;
   budget: string;
+  total_received?: string;
+  total_expenditure?: string;
+  pending_from_client?: string;
+  project_cash_balance?: string;
   start_date: string | null;
   deadline: string | null;
   status: ProjectStatus;
