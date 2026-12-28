@@ -491,7 +491,8 @@ export const createBillingDocument = (data: {
   status:"Draft"|"Issued"|"Paid"|"Partially Paid"|"Cancelled"; notes:string|null;
 }) => authenticatedRequest<BillingDocumentRecord>("/api/billing/documents",{method:"POST",body:JSON.stringify(data)});
 
-export interface DashboardHolderSummary { id: string; name: string; total_income: string; total_expense: string; net_balance: string; }\nexport interface DashboardOverview { summary: AccountingSummary; account_holders: DashboardHolderSummary[]; outstanding_total: string; projects: (ProjectRecord & {total_received:string;total_expenditure:string;pending_from_client:string;project_cash_balance:string})[]; recent_transactions: {id:string;category:string;transaction_type:"income"|"expense";amount:string;transaction_date:string;description:string|null}[]; }
+export interface DashboardHolderSummary { id: string; name: string; total_income: string; total_expense: string; net_balance: string; }
+export interface DashboardOverview { summary: AccountingSummary; account_holders: DashboardHolderSummary[]; outstanding_total: string; projects: (ProjectRecord & {total_received:string;total_expenditure:string;pending_from_client:string;project_cash_balance:string})[]; recent_transactions: {id:string;category:string;transaction_type:"income"|"expense";amount:string;transaction_date:string;description:string|null}[]; }
 export const getDashboardOverview = () => authenticatedRequest<DashboardOverview>("/api/dashboard/overview");
 export interface ReportsData { account_holders:{id:string;name:string;is_active:boolean}[]; projects:{id:string;name:string}[]; transactions:TransactionRecord[]; }
 export const getReportsData = () => authenticatedRequest<ReportsData>("/api/reports/data");
