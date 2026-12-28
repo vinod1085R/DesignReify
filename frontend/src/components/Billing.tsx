@@ -17,7 +17,7 @@ function printDocument(d:BillingDocumentRecord){
  const proforma=d.document_type==="PERFORMANCE_INVOICE";
  const igst=d.document_type==="IGST_INVOICE";
  const title=proforma?"PERFORMA INVOICE":d.document_type==="QUOTATION"?"QUOTATION":d.document_type==="PURCHASE_BILL"?"PURCHASE BILL": "INVOICE";
- const rows=(d.line_items||[]).map((item,i)=>`<tr><td class="center">${i+1}</td><td><strong>${safe(item.description)}</strong>${item.details?`<div class="muted details">${safe(item.details).replaceAll("\\n","<br>")}</div>`:""}</td>${proforma?`<td>${safe(item.details||"—")}</td>`:""}<td class="right">${money(item.amount)}</td></tr>`).join("");
+ const rows=(d.line_items||[]).map((item,i)=>`<tr><td class="center">${i+1}</td><td><strong>${safe(item.description)}</strong>${!proforma&&item.details?`<div class="muted details">${safe(item.details).replaceAll("\\n","<br>")}</div>`:""}</td>${proforma?`<td>${safe(item.details||"—")}</td>`:""}<td class="right">${money(item.amount)}</td></tr>`).join("");
  const taxRows=igst
   ? `<tr><td colspan="${proforma?3:2}" class="right">CGST @ 0%</td><td class="right">${money(0)}</td></tr><tr><td colspan="${proforma?3:2}" class="right">SGST @ 0%</td><td class="right">${money(0)}</td></tr><tr><td colspan="${proforma?3:2}" class="right">IGST @ 18%</td><td class="right">${money(d.igst_amount)}</td></tr>`
   : `<tr><td colspan="${proforma?3:2}" class="right">CGST @ 9%</td><td class="right">${money(d.cgst_amount)}</td></tr><tr><td colspan="${proforma?3:2}" class="right">SGST @ 9%</td><td class="right">${money(d.sgst_amount)}</td></tr>`;
@@ -59,6 +59,7 @@ export default function Billing(){
  async function load(){try{const [d,p]=await Promise.all([getBillingDocuments(),getProjects().catch(()=>[])]);setDocs([...d].sort((a,b)=>b.issue_date.localeCompare(a.issue_date)||b.created_at.localeCompare(a.created_at)));setProjects(p);}catch(e){setError(e instanceof Error?e.message:"Unable to load billing register.");}}
  useEffect(()=>{void load();},[]);
  const subtotal=useMemo(()=>items.reduce((s,x)=>s+(Number(x.amount)||0),0),[items]);
+ const proforma=type==="PERFORMANCE_INVOICE";
  const rate=type==="GST_INVOICE"||type==="PERFORMANCE_INVOICE"||type==="IGST_INVOICE"?0.18:0;
  const tax=subtotal*rate;const total=subtotal+tax;
  function reset(){setEditingId(null);setType("GST_INVOICE");setDate(new Date().toISOString().slice(0,10));setClient("");setEmail("");setPhone("");setGstin("");setAddress("");setProject("");setDue("");setNotes("");setItems([emptyItem()]);}
