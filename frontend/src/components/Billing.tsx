@@ -3,7 +3,7 @@ import { Plus, Printer, RefreshCw, Trash2, FileText } from "lucide-react";
 import { createBillingDocument, updateBillingDocument, deleteBillingDocument, getBillingDocuments, getProjects, type BillingDocumentRecord, type BillingDocumentType, type ProjectRecord } from "../services/api";
 
 const money=(v:string|number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(v||0));
-const types:{value:BillingDocumentType;label:string}[]=[
+ {value:"GST_INVOICE",label:"Sales Bill"},{value:"PERFORMANCE_INVOICE",label:"Proforma Invoice"}
  {value:"GST_INVOICE",label:"GST Sale Invoice"},{value:"IGST_INVOICE",label:"IGST Sale Invoice"},
  {value:"PERFORMANCE_INVOICE",label:"Proforma Invoice"},{value:"QUOTATION",label:"Quotation"},
  {value:"PURCHASE_BILL",label:"Purchase Bill Record"}
@@ -67,9 +67,9 @@ export default function Billing(){
  function openEdit(d:BillingDocumentRecord){setEditingId(d.id);setType(d.document_type);setClient(d.client_name);setEmail(d.client_email||"");setPhone(d.client_phone||"");setGstin(d.client_gstin||"");setAddress(d.client_address||"");setProject(d.project_id||"");setDate(d.issue_date);setDue(d.due_date||"");setNotes(d.notes||"");setItems((d.line_items||[]).map(x=>({description:x.description,details:x.details||"",amount:String(x.amount)})));setShow(true);setError("");}
  async function removeDocument(d:BillingDocumentRecord){if(!window.confirm(`Delete ${d.document_number}? This cannot be undone.`))return;try{setError("");await deleteBillingDocument(d.id);await load();}catch(e){setError(e instanceof Error?e.message:"Unable to delete document.");}}
  async function save(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");try{
-  const payload={document_type:type,client_name:client.trim(),client_email:email||null,client_phone:phone||null,client_gstin:gstin||null,client_address:address||null,project_id:project||null,issue_date:date,due_date:due||null,line_items:items.filter(x=>x.description.trim()&&Number(x.amount)>0).map(x=>({description:x.description.trim(),details:x.details||null,amount:Number(x.amount)})),status:"Draft",notes:notes||null});
-  setShow(false);reset();await load();
- }catch(e){setError(e instanceof Error?e.message:"Unable to save document.");}finally{setBusy(false);}}
+   const payload={document_type:type,client_name:client.trim(),client_email:email||null,client_phone:phone||null,client_gstin:gstin||null,client_address:address||null,project_id:project||null,issue_date:date,due_date:due||null,line_items:items.filter(x=>x.description.trim()&&Number(x.amount)>0).map(x=>({description:x.description.trim(),details:x.details||null,amount:Number(x.amount)})),status:"Draft" as const,notes:notes||null};
+   if(editingId) await updateBillingDocument(editingId,payload); else await createBillingDocument(payload);
+   setShow(false);reset();await load();
  return <div className="mx-auto max-w-[1600px] space-y-7 p-5 md:p-8">
   <div className="flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[.22em] text-[#B47A68]">Finance workspace</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#292724]">Billing & Documents</h1><p className="mt-1 text-sm text-[#8B8983]">Create source-format invoices and manage your document register.</p></div><div className="flex gap-2"><button onClick={()=>void load()} className="rounded-xl border border-[#E8E5DF] bg-white p-3 text-[#68645E] hover:bg-[#F8F6F2]"><RefreshCw size={17}/></button><button onClick={()=>{reset();setShow(true);setError("");}} className="flex items-center gap-2 rounded-xl bg-[#292724] px-5 py-3 text-sm font-medium text-white shadow-lg shadow-black/10 hover:bg-[#45413B]"><Plus size={17}/> Create document</button></div></div>
   {error&&<p className="rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-600">{error}</p>}
