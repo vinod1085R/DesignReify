@@ -252,6 +252,68 @@ def main() -> None:
         if len({r["source_sheet"] for r in rows}) > 1
     ]
 
+    # Reconcile project-history entries against dated transaction candidates.
+    # A match is a review flag only: date + amount can collide legitimately and
+    # the project sheet does not reliably identify the account holder.
+    existing_index: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    for item in candidates:
+        existing_index[(item["transaction_date"], item["amount"])].append(item)
+
+    project_overlap_review: list[dict[str, Any]] = []
+    project_receipt_total = Decimal("0")
+    project_expense_total = Decimal("0")
+    project_receipt_count = 0
+    project_expense_count = 0
+    project_undated_count = 0
+    for project_row in raw_project_rows:
+        for entry in project_row["installment_candidates"]:
+            amount = entry.get("amount")
+            if not amount:
+                continue
+            project_receipt_count += 1
+            project_receipt_total += Decimal(amount)
+            if not entry.get("date"):
+                project_undated_count += 1
+                continue
+            matches = existing_index.get((entry["date"], amount), [])
+            if matches:
+                project_overlap_review.append({
+                    "kind": "project_receipt_vs_accounting_candidate",
+                    "project": project_row.get("project"),
+                    "client": project_row.get("client"),
+                    "source_row": project_row["source_row"],
+                    "amount": amount, "date": entry["date"],
+                    "project_columns": entry["source_columns"],
+                    "matched_candidates": matches,
+                    "review_note": "Potential overlap only; verify client/project and payment channel.",
+                })
+        for entry in project_row["expense_candidates"]:
+            amount = entry.get("amount")
+            if not amount:
+                continue
+            project_expense_count += 1
+            project_expense_total += Decimal(amount)
+            if not entry.get("date"):
+                project_undated_count += 1
+                continue
+            matches = [
+                item for item in existing_index.get((entry["date"], amount), [])
+                if item["transaction_type"] == "expense"
+            ]
+            if matches:
+                project_overlap_review.append({
+                    "kind": "project_expense_vs_accounting_candidate",
+                    "project": project_row.get("project"),
+                    "client": project_row.get("client"),
+                    "source_row": project_row["source_row"],
+                    "recipient": entry.get("recipient"),
+                    "service": entry.get("service"),
+                    "amount": amount, "date": entry["date"],
+                    "project_columns": entry["source_columns"],
+                    "matched_candidates": matches,
+                    "review_note": "Potential overlap only; verify payee/purpose before excluding either record.",
+                })
+
     totals: dict[str, dict[str, Decimal]] = defaultdict(lambda: defaultdict(Decimal))
     by_sheet: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     for item in candidates:
@@ -277,6 +339,14 @@ def main() -> None:
         "undated_or_ambiguous_count": len(review),
         "expenses_data_project_rows_for_review": len(raw_project_rows),
         "possible_duplicate_groups_across_sheets": len(duplicate_groups),
+        "project_history_summary": {
+            "receipt_records": project_receipt_count,
+            "receipt_amount_total": str(project_receipt_total),
+            "expense_records": project_expense_count,
+            "expense_amount_total": str(project_expense_total),
+            "undated_project_entries": project_undated_count,
+            "potential_overlap_matches_for_review": len(project_overlap_review),
+        },
         "candidate_totals_by_type_and_holder": {
             kind: {holder: str(amount) for holder, amount in holders.items()}
             for kind, holders in totals.items()
@@ -285,6 +355,7 @@ def main() -> None:
         "undated_or_ambiguous_records": review,
         "expenses_data_review_rows": raw_project_rows,
         "possible_duplicate_groups": duplicate_groups,
+        "project_overlap_review": project_overlap_review,
         "next_step": "Review mappings and duplicates; this file is a preview only, not an import file.",
     }
     args.output.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
