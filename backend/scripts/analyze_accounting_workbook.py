@@ -189,22 +189,24 @@ def main() -> None:
         installment_amount = number(val(ws, row, 6))
         installment_date = iso_date(val(ws, row, 7))
         installment_mode = text(val(ws, row, 8))
-        # First expense block: M description, N amount, O date, P recipient,
-        # Q service, R comments. Repeated blocks on the right are retained too.
-        expense_desc = text(val(ws, row, 13))
-        expense_amount = number(val(ws, row, 14))
-        expense_date = iso_date(val(ws, row, 15))
-        recipient = text(val(ws, row, 16))
-        service = text(val(ws, row, 17))
-        comments = text(val(ws, row, 18))
-        # Second installment block: U amount, V date, W mode.
-        installment2_amount = number(val(ws, row, 21))
-        installment2_date = iso_date(val(ws, row, 22))
-        installment2_mode = text(val(ws, row, 23))
-        # Second expense block: Y description, Z amount, AA date, AB recipient,
-        # AC service, AD comments.
-        expense2_desc = text(val(ws, row, 25))
-        expense2_amount = number(val(ws, row, 26))
+        # Actual workbook layout (confirmed against populated source rows):
+        # first project expense block K:P: K serial, L amount, M spacer,
+        # N date, O received-by, P service. The prior version was shifted
+        # one column right, which incorrectly returned zero project expenses.
+        expense_desc = text(val(ws, row, 16))  # Service / expense purpose
+        expense_amount = number(val(ws, row, 12))
+        expense_date = iso_date(val(ws, row, 14))
+        recipient = text(val(ws, row, 15))
+        service = text(val(ws, row, 16))
+        comments = text(val(ws, row, 17)) or text(val(ws, row, 18))
+        # Second installment block: T:V (amount/date/mode).
+        installment2_amount = number(val(ws, row, 20))
+        installment2_date = iso_date(val(ws, row, 21))
+        installment2_mode = text(val(ws, row, 22))
+        # Second expense block: X:AC, following the same repeated structure:
+        # X serial, Y amount, Z spacer, AA date, AB received-by, AC service.
+        expense2_desc = text(val(ws, row, 29))
+        expense2_amount = number(val(ws, row, 25))
         expense2_date = iso_date(val(ws, row, 27))
         recipient2 = text(val(ws, row, 28))
         service2 = text(val(ws, row, 29))
@@ -221,7 +223,7 @@ def main() -> None:
                     }
                     for a, d, m, cols in (
                         (installment_amount, installment_date, installment_mode, "F:H"),
-                        (installment2_amount, installment2_date, installment2_mode, "U:W"),
+                        (installment2_amount, installment2_date, installment2_mode, "T:V"),
                     ) if a is not None
                 ],
                 "expense_candidates": [
@@ -231,8 +233,8 @@ def main() -> None:
                         "comments": note, "source_columns": cols,
                     }
                     for desc, a, d, who, svc, note, cols in (
-                        (expense_desc, expense_amount, expense_date, recipient, service, comments, "M:R"),
-                        (expense2_desc, expense2_amount, expense2_date, recipient2, service2, comments2, "Y:AD"),
+                        (expense_desc, expense_amount, expense_date, recipient, service, comments, "K:R"),
+                        (expense2_desc, expense2_amount, expense2_date, recipient2, service2, comments2, "X:AD"),
                     ) if a is not None
                 ],
                 "note": "Review for overlap before any import; project blocks are not auto-imported.",
