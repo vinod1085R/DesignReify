@@ -475,9 +475,21 @@ export const createTransaction = (data: Omit<TransactionPayload, "id">) => authe
 export const getAccountingSummary = (filters: { project_id?: string; account_holder_id?: string; start_date?: string; end_date?: string } = {}) => { const q = new URLSearchParams(); Object.entries(filters).forEach(([k,v]) => { if(v) q.set(k,v); }); return authenticatedRequest<AccountingSummary>(`/api/accounting/summary${q.size ? `?${q.toString()}` : ""}`); };
 
 export type BillingDocumentType = "GST_INVOICE" | "PERFORMANCE_INVOICE" | "QUOTATION" | "IGST_INVOICE" | "PURCHASE_BILL";
-export interface BillingDocumentRecord { id:string; document_type:BillingDocumentType; document_number:string; client_name:string; client_email:string|null; client_address:string|null; project_id:string|null; issue_date:string; due_date:string|null; subtotal:string; tax_rate:string; tax_amount:string; total_amount:string; status:string; notes:string|null; created_at:string; }
+export interface BillingLineItem { description: string; details: string | null; amount: string; }
+export interface BillingDocumentRecord {
+  id:string; document_type:BillingDocumentType; document_number:string; client_name:string;
+  client_email:string|null; client_phone:string|null; client_gstin:string|null; client_address:string|null;
+  line_items:BillingLineItem[]; project_id:string|null; issue_date:string; due_date:string|null;
+  subtotal:string; tax_rate:string; tax_amount:string; cgst_amount:string; sgst_amount:string;
+  igst_amount:string; total_amount:string; status:string; notes:string|null; created_at:string;
+}
 export const getBillingDocuments = () => authenticatedRequest<BillingDocumentRecord[]>("/api/billing/documents");
-export const createBillingDocument = (data: {document_type:BillingDocumentType;client_name:string;client_email:string|null;client_address:string|null;project_id:string|null;issue_date:string;due_date:string|null;subtotal:number;tax_rate:number;status:"Draft"|"Issued"|"Paid"|"Partially Paid"|"Cancelled";notes:string|null}) => authenticatedRequest<BillingDocumentRecord>("/api/billing/documents",{method:"POST",body:JSON.stringify(data)});
+export const createBillingDocument = (data: {
+  document_type:BillingDocumentType; client_name:string; client_email:string|null; client_phone:string|null;
+  client_gstin:string|null; client_address:string|null; project_id:string|null; issue_date:string; due_date:string|null;
+  line_items:{description:string;details:string|null;amount:number}[];
+  status:"Draft"|"Issued"|"Paid"|"Partially Paid"|"Cancelled"; notes:string|null;
+}) => authenticatedRequest<BillingDocumentRecord>("/api/billing/documents",{method:"POST",body:JSON.stringify(data)});
 
 export interface DashboardHolderSummary { id: string; name: string; total_income: string; total_expense: string; net_balance: string; }\nexport interface DashboardOverview { summary: AccountingSummary; account_holders: DashboardHolderSummary[]; outstanding_total: string; projects: (ProjectRecord & {total_received:string;total_expenditure:string;pending_from_client:string;project_cash_balance:string})[]; recent_transactions: {id:string;category:string;transaction_type:"income"|"expense";amount:string;transaction_date:string;description:string|null}[]; }
 export const getDashboardOverview = () => authenticatedRequest<DashboardOverview>("/api/dashboard/overview");
