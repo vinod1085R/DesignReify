@@ -178,13 +178,28 @@ def main() -> None:
     # Expenses data is preserved as structured raw project evidence, not yet
     # imported: its project/installment/expense rows may duplicate Income/Office.
     ws = names["expenses data"]
+    # Project/client labels are merged vertically in this sheet. openpyxl
+    # exposes the value only on the first row of each merged range, so carry
+    # the latest explicit label forward for the detail rows below it.
+    current_project: str | None = None
+    current_client: str | None = None
+    current_final_amount: Decimal | None = None
     for row in range(2, ws.max_row + 1):
         cells = [val(ws, row, col) for col in range(1, min(ws.max_column, 35) + 1)]
         if not any(v is not None for v in cells):
             continue
-        project = text(val(ws, row, 2))
-        client = text(val(ws, row, 3))
-        final_amount = number(val(ws, row, 4))
+        explicit_project = text(val(ws, row, 2))
+        explicit_client = text(val(ws, row, 3))
+        explicit_final_amount = number(val(ws, row, 4))
+        if explicit_project:
+            current_project = explicit_project
+        if explicit_client:
+            current_client = explicit_client
+        if explicit_final_amount is not None:
+            current_final_amount = explicit_final_amount
+        project = current_project
+        client = current_client
+        final_amount = explicit_final_amount if explicit_final_amount is not None else current_final_amount
         # First installment block: F amount, G date, H mode.
         installment_amount = number(val(ws, row, 6))
         installment_date = iso_date(val(ws, row, 7))
