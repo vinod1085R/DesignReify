@@ -20,13 +20,15 @@ import {
   updateProject,
   deleteProject,
   getTransactions,
-  getBillingDocuments,\n  getAccountHolders,
+  getBillingDocuments,
+  getAccountHolders,
   type ProjectRecord,
   type ProjectPayload,
   type ProjectType,
   type ProjectStatus,
   type TransactionRecord,
-  type BillingDocumentRecord,\n  type AccountHolderRecord,
+  type BillingDocumentRecord,
+  type AccountHolderRecord,
 } from "../services/api";
 
 const projectTypes: ProjectType[] = [
@@ -96,7 +98,11 @@ export default function Projects() {
 
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<ProjectPayload>(emptyForm);\n  const [detailProject, setDetailProject] = useState<ProjectRecord | null>(null);\n  const [detailTransactions, setDetailTransactions] = useState<TransactionRecord[]>([]);\n  const [detailInvoices, setDetailInvoices] = useState<BillingDocumentRecord[]>([]);\n  const [detailHolders, setDetailHolders] = useState<AccountHolderRecord[]>([]);
+  const [form, setForm] = useState<ProjectPayload>(emptyForm);
+  const [detailProject, setDetailProject] = useState<ProjectRecord | null>(null);
+  const [detailTransactions, setDetailTransactions] = useState<TransactionRecord[]>([]);
+  const [detailInvoices, setDetailInvoices] = useState<BillingDocumentRecord[]>([]);
+  const [detailHolders, setDetailHolders] = useState<AccountHolderRecord[]>([]);
 
   const loadProjects = useCallback(async () => {
     setLoading(true);
@@ -123,7 +129,19 @@ export default function Projects() {
     return () => window.clearTimeout(timer);
   }, [loadProjects]);
 
-  async function openDetails(project: ProjectRecord) {\n    setDetailProject(project);\n    try {\n      const [transactions, invoices, holders] = await Promise.all([getTransactions({ project_id: project.id }).catch(() => []), getBillingDocuments().catch(() => []), getAccountHolders().catch(() => [])]);\n      setDetailTransactions(transactions);\n      setDetailInvoices(invoices.filter((item) => item.project_id === project.id));\n      setDetailHolders(holders);\n    } catch (err) {\n      setError(err instanceof Error ? err.message : "Unable to load project history.");\n    }\n  }\n\n  function openAddForm() {
+  async function openDetails(project: ProjectRecord) {
+    setDetailProject(project);
+    try {
+      const [transactions, invoices, holders] = await Promise.all([getTransactions({ project_id: project.id }).catch(() => []), getBillingDocuments().catch(() => []), getAccountHolders().catch(() => [])]);
+      setDetailTransactions(transactions);
+      setDetailInvoices(invoices.filter((item) => item.project_id === project.id));
+      setDetailHolders(holders);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load project history.");
+    }
+  }
+
+  function openAddForm() {
     setEditingId(null);
     setForm(emptyForm);
     setError("");
@@ -398,7 +416,10 @@ export default function Projects() {
                 <tr>
                   <th className="px-5 py-4 font-medium">PROJECT</th>
                   <th className="px-5 py-4 font-medium">CLIENT</th>
-                  <th className="px-5 py-4 font-medium">CONTRACT</th>\n                  <th className="px-5 py-4 font-medium">RECEIVED</th>\n                  <th className="px-5 py-4 font-medium">SPENT</th>\n                  <th className="px-5 py-4 font-medium">PENDING</th>
+                  <th className="px-5 py-4 font-medium">CONTRACT</th>
+                  <th className="px-5 py-4 font-medium">RECEIVED</th>
+                  <th className="px-5 py-4 font-medium">SPENT</th>
+                  <th className="px-5 py-4 font-medium">PENDING</th>
                   <th className="px-5 py-4 font-medium">TIMELINE</th>
                   <th className="px-5 py-4 font-medium">STATUS</th>
                   <th className="px-5 py-4 font-medium">PROGRESS</th>
