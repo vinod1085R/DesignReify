@@ -268,7 +268,7 @@ function App() {
 
           {page === "login" && (
 
-            <section className="bg-white rounded-2xl border border-[#EAE8E5] shadow-sm p-7 sm:p-10">
+            <section className="bg-white rounded-2xl border border-[#E8E4DC] shadow-[0_12px_40px_rgba(35,30,20,0.06)] p-7 sm:p-10">
 
               <div className="mb-8">
 
@@ -336,7 +336,7 @@ function App() {
                   autoComplete="email"
                   required
                   disabled={loading}
-                  className="w-full px-4 py-3.5 mb-5 rounded-xl border border-[#E5E5E5] outline-none focus:border-[#F77F73] focus:ring-4 focus:ring-[#F77F73]/10 disabled:opacity-60"
+                  className="w-full px-4 py-3.5 mb-5 rounded-xl border border-[#E8E4DC] outline-none focus:border-[#F0786D] focus:ring-4 focus:ring-[#F0786D]/10 disabled:opacity-60"
                 />
 
                 <label className="block text-sm font-medium mb-2">
@@ -356,7 +356,7 @@ function App() {
                     autoComplete="current-password"
                     required
                     disabled={loading}
-                    className="w-full px-4 py-3.5 pr-12 rounded-xl border border-[#E5E5E5] outline-none focus:border-[#F77F73] focus:ring-4 focus:ring-[#F77F73]/10 disabled:opacity-60"
+                    className="w-full px-4 py-3.5 pr-12 rounded-xl border border-[#E8E4DC] outline-none focus:border-[#F0786D] focus:ring-4 focus:ring-[#F0786D]/10 disabled:opacity-60"
                   />
 
                   <button
@@ -456,7 +456,7 @@ function App() {
 
           {page === "setup" && (
 
-            <section className="bg-white rounded-2xl border border-[#EAE8E5] shadow-sm p-7 sm:p-10">
+            <section className="bg-white rounded-2xl border border-[#E8E4DC] shadow-[0_12px_40px_rgba(35,30,20,0.06)] p-7 sm:p-10">
 
               <button
                 onClick={() => {
@@ -503,7 +503,7 @@ function App() {
                     maxLength={150}
                     autoComplete="name"
                     placeholder="Your full name"
-                    className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] outline-none focus:border-[#F77F73]"
+                    className="w-full px-4 py-3 rounded-xl border border-[#E8E4DC] outline-none focus:border-[#F0786D] focus:ring-4 focus:ring-[#F0786D]/10"
                   />
 
                 </div>
@@ -521,7 +521,7 @@ function App() {
                     required
                     autoComplete="email"
                     placeholder="name@example.com"
-                    className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] outline-none focus:border-[#F77F73]"
+                    className="w-full px-4 py-3 rounded-xl border border-[#E8E4DC] outline-none focus:border-[#F0786D] focus:ring-4 focus:ring-[#F0786D]/10"
                   />
 
                 </div>
@@ -541,7 +541,7 @@ function App() {
                     maxLength={128}
                     autoComplete="new-password"
                     placeholder="Minimum 12 characters"
-                    className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] outline-none focus:border-[#F77F73]"
+                    className="w-full px-4 py-3 rounded-xl border border-[#E8E4DC] outline-none focus:border-[#F0786D] focus:ring-4 focus:ring-[#F0786D]/10"
                   />
 
                 </div>
@@ -560,7 +560,7 @@ function App() {
                     minLength={32}
                     autoComplete="off"
                     placeholder="Enter your private setup token"
-                    className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] outline-none focus:border-[#F77F73]"
+                    className="w-full px-4 py-3 rounded-xl border border-[#E8E4DC] outline-none focus:border-[#F0786D] focus:ring-4 focus:ring-[#F0786D]/10"
                   />
 
                   <p className="text-[11px] text-[#999999] mt-2 leading-relaxed">
@@ -596,7 +596,7 @@ function App() {
 
           {page === "register" && (
 
-            <section className="bg-white rounded-2xl border border-[#EAE8E5] shadow-sm p-7 sm:p-10">
+            <section className="bg-white rounded-2xl border border-[#E8E4DC] shadow-[0_12px_40px_rgba(35,30,20,0.06)] p-7 sm:p-10">
 
               <button
                 onClick={() => {
@@ -634,7 +634,7 @@ function App() {
                     maxLength={150}
                     autoComplete="name"
                     placeholder="Your full name"
-                    className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] outline-none focus:border-[#F77F73]"
+                    className="w-full px-4 py-3 rounded-xl border border-[#E8E4DC] outline-none focus:border-[#F0786D] focus:ring-4 focus:ring-[#F0786D]/10"
                   />
 
                 </div>
@@ -652,7 +652,7 @@ function App() {
                     required
                     autoComplete="email"
                     placeholder="name@example.com"
-                    className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] outline-none focus:border-[#F77F73]"
+                    className="w-full px-4 py-3 rounded-xl border border-[#E8E4DC] outline-none focus:border-[#F0786D] focus:ring-4 focus:ring-[#F0786D]/10"
                   />
 
                 </div>
@@ -672,7 +672,7 @@ function App() {
                     maxLength={128}
                     autoComplete="new-password"
                     placeholder="Minimum 12 characters"
-                    className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] outline-none focus:border-[#F77F73]"
+                    className="w-full px-4 py-3 rounded-xl border border-[#E8E4DC] outline-none focus:border-[#F0786D] focus:ring-4 focus:ring-[#F0786D]/10"
                   />
 
                 </div>
@@ -690,7 +690,7 @@ function App() {
                         e.target.value as "PROPRIETOR" | "WORKER"
                       )
                     }
-                    className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] bg-white outline-none focus:border-[#F77F73]"
+                    className="w-full px-4 py-3 rounded-xl border border-[#E8E4DC] bg-white outline-none focus:border-[#F0786D] focus:ring-4 focus:ring-[#F0786D]/10"
                   >
 
                     <option value="WORKER">
@@ -721,7 +721,7 @@ function App() {
                     maxLength={1000}
                     rows={3}
                     placeholder="Briefly explain why you need access..."
-                    className="w-full px-4 py-3 rounded-xl border border-[#E5E5E5] outline-none focus:border-[#F77F73] resize-none"
+                    className="w-full px-4 py-3 rounded-xl border border-[#E8E4DC] outline-none focus:border-[#F0786D] focus:ring-4 focus:ring-[#F0786D]/10 resize-none"
                   />
 
                 </div>
@@ -752,7 +752,7 @@ function App() {
 
           {page === "verify" && (
 
-            <section className="bg-white rounded-2xl border border-[#EAE8E5] shadow-sm p-7 sm:p-10 text-center">
+            <section className="bg-white rounded-2xl border border-[#E8E4DC] shadow-[0_12px_40px_rgba(35,30,20,0.06)] p-7 sm:p-10 text-center">
 
               <div className="w-14 h-14 rounded-2xl bg-[#FFF0EE] flex items-center justify-center mx-auto mb-6">
 
@@ -832,7 +832,7 @@ function App() {
 
           {page === "forgot" && (
 
-            <section className="bg-white rounded-2xl border border-[#EAE8E5] shadow-sm p-7 sm:p-10">
+            <section className="bg-white rounded-2xl border border-[#E8E4DC] shadow-[0_12px_40px_rgba(35,30,20,0.06)] p-7 sm:p-10">
 
               <button
                 onClick={() => setPage("login")}
