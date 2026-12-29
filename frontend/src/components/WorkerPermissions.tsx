@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { ShieldCheck, Clock, CheckCircle2, XCircle, Send, RefreshCw, LockKeyhole } from "lucide-react";
-import { getMyPermissionRequests, submitPermissionRequest, type PermissionRequestItem } from "../services/api";
+import { ShieldCheck, Clock, CheckCircle2, XCircle, Send, RefreshCw, LockKeyhole, Trash2 } from "lucide-react";
+import { getMyPermissionRequests, submitPermissionRequest, deletePermissionRequest, type PermissionRequestItem } from "../services/api";
 
 const MODULES = [
   { key: "projects.access", label: "Projects", description: "Create, view, edit and delete projects." },
@@ -37,6 +37,16 @@ export default function WorkerPermissions() {
     finally { setSubmitting(false); }
   };
 
+  const removeRequest = async (request: PermissionRequestItem) => {
+    if (!window.confirm(`Delete the ${request.permission_label} request from your history? This cannot be undone.`)) return;
+    try {
+      setError(""); setSuccess("");
+      await deletePermissionRequest(request.id);
+      setSuccess("Request removed from history.");
+      await load();
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to delete request."); }
+  };
+
   const badge = (status: string) => status === "APPROVED" ? "bg-green-50 text-green-700" :
     status === "REJECTED" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700";
 
@@ -58,12 +68,12 @@ export default function WorkerPermissions() {
         <button onClick={()=>void submit()} disabled={submitting} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#F77F73] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60"><Send size={16}/>{submitting?"Submitting…":"Submit request"}</button>
       </section>
       <section className="rounded-2xl border border-[#E8E4DC] bg-white p-6">
-        <div className="mb-5 flex items-center justify-between"><div><h2 className="text-lg font-semibold">Request history</h2><p className="mt-1 text-sm text-gray-500">Dashboard access is automatically available in view-only mode.</p></div>
+        <div className="mb-5 flex items-center justify-between"><div><h2 className="text-lg font-semibold">Request history</h2><p className="mt-1 text-sm text-gray-500">Dashboard is automatically view-only. Billing, User Management and Security are restricted to proprietors.</p></div>
           <button onClick={()=>void load()} disabled={loading} className="rounded-lg border p-2 text-gray-500"><RefreshCw size={17} className={loading?"animate-spin":""}/></button></div>
         {loading ? <p className="py-10 text-center text-sm text-gray-500">Loading…</p> : requests.length===0 ? <p className="py-10 text-center text-sm text-gray-500">No module requests yet.</p> :
           <div className="space-y-3">{requests.map(r=><div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-100 p-4">
             <div><p className="text-sm font-semibold">{r.permission_label}</p><p className="mt-1 text-xs text-gray-400">{new Date(r.created_at).toLocaleString()}</p></div>
-            <span className={"flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium "+badge(r.status)}>{r.status==="APPROVED"?<CheckCircle2 size={14}/>:r.status==="REJECTED"?<XCircle size={14}/>:<Clock size={14}/>} {r.status}</span>
+            <div className="flex items-center gap-2"><span className={"flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium "+badge(r.status)}>{r.status==="APPROVED"?<CheckCircle2 size={14}/>:r.status==="REJECTED"?<XCircle size={14}/>:<Clock size={14}/>} {r.status}</span><button type="button" onClick={()=>void removeRequest(r)} title="Delete from history" className="rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50"><Trash2 size={15}/></button></div>
           </div>)}</div>}
       </section>
     </div>
