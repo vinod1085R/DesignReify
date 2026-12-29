@@ -6,6 +6,7 @@ const MODULES = [
   { key: "projects.access", label: "Projects", description: "Create, view, edit and delete projects." },
   { key: "accounts.access", label: "Accounts", description: "View account ledgers and financial summaries." },
   { key: "transactions.access", label: "Transactions", description: "Create, view, edit and delete income and expense transactions." },
+  { key: "billing.access", label: "Billing", description: "Create, view, edit and manage permitted billing documents after proprietor approval." },
 ];
 
 export default function WorkerPermissions() {
@@ -68,7 +69,7 @@ export default function WorkerPermissions() {
         <button onClick={()=>void submit()} disabled={submitting} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#F77F73] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60"><Send size={16}/>{submitting?"Submitting…":"Submit request"}</button>
       </section>
       <section className="rounded-2xl border border-[#E8E4DC] bg-white p-6">
-        <div className="mb-5 flex items-center justify-between"><div><h2 className="text-lg font-semibold">Request history</h2><p className="mt-1 text-sm text-gray-500">Dashboard is automatically view-only. Billing, User Management and Security are restricted to proprietors.</p></div>
+        <div className="mb-5 flex items-center justify-between"><div><h2 className="text-lg font-semibold">Request history</h2><p className="mt-1 text-sm text-gray-500">Dashboard is automatically view-only. User Management and Security are restricted to proprietors.</p></div>
           <button onClick={()=>void load()} disabled={loading} className="rounded-lg border p-2 text-gray-500"><RefreshCw size={17} className={loading?"animate-spin":""}/></button></div>
         {loading ? <p className="py-10 text-center text-sm text-gray-500">Loading…</p> : requests.length===0 ? <p className="py-10 text-center text-sm text-gray-500">No module requests yet.</p> :
           <div className="space-y-3">{requests.map(r=><div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-100 p-4">
@@ -87,7 +88,6 @@ export default function WorkerPermissions() {
           <span className="mt-3 inline-flex rounded-full bg-blue-100 px-2.5 py-1 text-[10px] font-semibold text-blue-700">AUTOMATIC · VIEW ONLY</span>
         </div>
         {[
-          { label: "Billing", detail: "Only proprietors can access billing documents." },
           { label: "User Management", detail: "Only proprietors can manage users and permissions." },
           { label: "Security & Audit", detail: "Only proprietors can view security and audit history." },
         ].map(item => <div key={item.label} className="rounded-xl border border-gray-200 bg-gray-50 p-4">
