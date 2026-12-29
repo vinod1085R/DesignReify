@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Plus, RefreshCw, Pencil, Trash2, Search, ArrowLeftRight, Wallet } from "lucide-react";
+import { Plus, RefreshCw, Pencil, Trash2, Search, ArrowLeftRight } from "lucide-react";
 import { createAccountHolder, createTransaction, deleteTransaction, getAccountHolders, getProjects, getTransactions, updateTransaction, type AccountHolderRecord, type ProjectRecord, type TransactionRecord } from "../services/api";
 
 const money=(v:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(v||0);
@@ -8,15 +8,6 @@ const formatDate=(value:string)=>{const parts=value.slice(0,10).split("-");retur
 const input="w-full rounded-xl border border-[#E9E8E5] bg-white p-3 text-sm outline-none focus:border-[#F77F73]";
 const modes=[{value:"cash",label:"Cash"},{value:"bank_transfer",label:"Bank Transfer"},{value:"neft",label:"NEFT"},{value:"upi",label:"UPI"}] as const;
 type Mode=typeof modes[number]["value"];
-type LedgerCard={name:string;holder:AccountHolderRecord|null;consolidated:boolean};
-type Totals={cashIncome:number;onlineIncome:number;cashExpense:number;onlineExpense:number;income:number;expense:number;cashBalance:number;onlineBalance:number;balance:number};
-function totals(items:TransactionRecord[]):Totals{
- const sum=(kind:"income"|"expense",predicate:(t:TransactionRecord)=>boolean)=>items.filter(t=>t.transaction_type===kind&&predicate(t)).reduce((n,t)=>n+Number(t.amount||0),0);
- const cashIncome=sum("income",t=>t.payment_mode==="cash"),onlineIncome=sum("income",t=>t.payment_mode==="online");
- const cashExpense=sum("expense",t=>t.payment_mode==="cash"),onlineExpense=sum("expense",t=>t.payment_mode==="online");
- const income=cashIncome+onlineIncome,expense=cashExpense+onlineExpense;
- return {cashIncome,onlineIncome,cashExpense,onlineExpense,income,expense,cashBalance:cashIncome-cashExpense,onlineBalance:onlineIncome-onlineExpense,balance:income-expense};
-}
 function expensePurpose(description:string|null,category:string){
  const text=description||"";
  return text.match(/Purpose:\s*([^|]+)/i)?.[1]?.trim()||category||"—";
