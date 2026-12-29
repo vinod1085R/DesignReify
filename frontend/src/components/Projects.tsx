@@ -3,6 +3,7 @@ import {
   Search,
   Plus,
   Pencil,
+  Eye,
   Trash2,
   FolderKanban,
   X,
