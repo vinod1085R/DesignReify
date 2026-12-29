@@ -23,6 +23,31 @@ router = APIRouter(
 
 
 # --------------------------------------------------
+# GET CURRENT WORKER PERMISSIONS
+# --------------------------------------------------
+
+@router.get(
+    "/me",
+    response_model=UserPermissionsResponse,
+)
+def read_my_permissions(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Allow a signed-in worker to read only their own approved permissions."""
+    if current_user.role != UserRole.DATA_ENTRY:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This endpoint is for worker accounts.",
+        )
+
+    return UserPermissionsResponse(
+        user_id=str(current_user.id),
+        permissions=get_user_permissions(db, current_user),
+    )
+
+
+# --------------------------------------------------
 # GET USER PERMISSIONS
 # --------------------------------------------------
 
