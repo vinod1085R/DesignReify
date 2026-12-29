@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Activity, ArrowDownRight, ArrowUpRight, ArrowLeftRight, Plus, BriefcaseBusiness, RefreshCw, Wallet, LayoutDashboard, FolderKanban, ReceiptText, Users, Settings, LogOut, Menu, X, ShieldCheck, Bell, Search, ChevronDown } from "lucide-react";
-import { getDashboardOverview, getStoredUser, getUserPermissions, type DashboardOverview } from "../services/api";
+import { getDashboardOverview, getStoredUser, getMyPermissions, type DashboardOverview } from "../services/api";
 import Accounts from "./Accounts";
 import Transactions from "./Transactions";
 import Billing from "./Billing";
@@ -59,7 +59,7 @@ export default function Dashboard({onLogout}:{onLogout:()=>void}){
  const [permissionsLoading,setPermissionsLoading]=useState(true);
  const user=getStoredUser();
  const isAdmin=user?.role==="SUPER_ADMIN";
- useEffect(()=>{let alive=true; if(isAdmin){setPermissionsLoading(false);return;} getUserPermissions(user?.user_id||"").then(result=>{if(alive)setWorkerPermissions(result.permissions||{});}).catch(()=>{if(alive)setWorkerPermissions({});}).finally(()=>{if(alive)setPermissionsLoading(false);}); return ()=>{alive=false;};},[]);
+ useEffect(()=>{let alive=true; if(isAdmin){setPermissionsLoading(false);return;} getMyPermissions().then(result=>{if(alive)setWorkerPermissions(result.permissions||{});}).catch(()=>{if(alive)setWorkerPermissions({});}).finally(()=>{if(alive)setPermissionsLoading(false);}); return ()=>{alive=false;};},[]);
  const items=[
   ...(isAdmin||workerPermissions["dashboard.view"]?[{id:"dashboard" as const,label:"Dashboard",icon:LayoutDashboard}]:[]),
   ...(isAdmin||workerPermissions["projects.view"]?[{id:"projects" as const,label:"Projects",icon:FolderKanban}]:[]),
