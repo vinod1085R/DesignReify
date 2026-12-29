@@ -3,7 +3,6 @@ import UserManagement from "./components/UserManagement";
 import Projects from "./components/Projects";
 import Accounts from "./components/Accounts";
 import Dashboard from "./components/Dashboard";
-import Reports from "./components/Reports";
 import Billing from "./components/Billing";
 import {
   login as apiLogin,
@@ -27,7 +26,6 @@ import {
   FolderKanban,
   Wallet,
   ReceiptText,
-  ChartNoAxesCombined,
   Settings,
   Search,
   Bell,
@@ -66,7 +64,6 @@ const navigation: NavigationItem[] = [
   { label: "Projects", icon: FolderKanban },
   { label: "Accounts", icon: Wallet },
   { label: "Billing", icon: ReceiptText },
-  { label: "Reports", icon: ChartNoAxesCombined },
 ];
 
 const transactions = [
@@ -1316,7 +1313,7 @@ const visibleNavigation = navigation;
   } p-5 md:p-7 lg:p-8 max-w-[1800px] mx-auto`}
 >
   </div>
-        <div className={`${["User Management", "Projects", "Accounts", "Dashboard", "Reports", "Billing"].includes(activeTab) ? "hidden" : ""} p-5 md:p-7 lg:p-8 max-w-[1800px] mx-auto`}>
+        <div className={`${["User Management", "Projects", "Accounts", "Dashboard", "Billing"].includes(activeTab) ? "hidden" : ""} p-5 md:p-7 lg:p-8 max-w-[1800px] mx-auto`}>
 
           {/* WELCOME */}
 
