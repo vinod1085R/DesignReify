@@ -386,6 +386,7 @@ export interface ProjectRecord {
   total_expenditure?: string;
   pending_from_client?: string;
   project_cash_balance?: string;
+  manager_ids: string[];
   start_date: string | null;
   deadline: string | null;
   status: ProjectStatus;
@@ -409,18 +410,24 @@ export interface ProjectPayload {
   status: ProjectStatus;
   progress: number;
   description: string | null;
+  manager_ids: string[];
 }
+
+export interface EligibleProprietor { id: string; full_name: string; email: string; }
+export const getEligibleProprietors = () => authenticatedRequest<EligibleProprietor[]>("/api/projects/eligible-proprietors");
 
 export async function getProjects(
   query = "",
   status = "",
-  projectType = ""
+  projectType = "",
+  proprietorId = ""
 ): Promise<ProjectRecord[]> {
   const params = new URLSearchParams();
 
   if (query.trim()) params.set("q", query.trim());
   if (status) params.set("status", status);
   if (projectType) params.set("project_type", projectType);
+  if (proprietorId) params.set("proprietor_id", proprietorId);
 
   const suffix = params.toString()
     ? `?${params.toString()}`
