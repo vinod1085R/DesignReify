@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Plus, RefreshCw, Pencil, Trash2, Search, Building2, Wallet } from "lucide-react";
+import { Plus, RefreshCw, Pencil, Trash2, Search, ArrowLeftRight, Wallet } from "lucide-react";
 import { createAccountHolder, createTransaction, deleteTransaction, getAccountHolders, getProjects, getTransactions, updateTransaction, type AccountHolderRecord, type ProjectRecord, type TransactionRecord } from "../services/api";
 
 const money=(v:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(v||0);
@@ -25,7 +25,7 @@ function expenseReceivedBy(description:string|null){
  const text=description||"";
  return text.match(/Paid to:\s*([^|]+)/i)?.[1]?.trim()||"—";
 }
-export default function Accounts(){
+export default function Transactions(){
  const [holders,setHolders]=useState<AccountHolderRecord[]>([]);
  const [projects,setProjects]=useState<ProjectRecord[]>([]);
  const [rows,setRows]=useState<TransactionRecord[]>([]);
@@ -88,7 +88,7 @@ export default function Accounts(){
  const modeLabel=(value:string|null)=>modes.find(m=>m.value===value)?.label||"Bank Transfer";
 
  return <div className="mx-auto max-w-[1800px] space-y-6 p-5 md:p-7 lg:p-8">
-  <header className="flex items-center justify-between"><div><p className="text-sm text-[#999]">Financial management</p><h1 className="text-2xl font-semibold">Transactions</h1><p className="mt-1 text-xs text-[#888]">{rows.length.toLocaleString("en-IN")} transactions · Record income and expenses, then review and filter transaction records</p></div><button onClick={()=>void load()} disabled={busy} className="rounded-xl border bg-white p-3 disabled:opacity-50"><RefreshCw size={17} className={busy?"animate-spin":""}/></button></header>
+  <header className="flex flex-col gap-4 rounded-2xl border border-[#ECE8E1] bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"><div className="flex items-center gap-4"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FFF0EE] text-[#E9786D]"><ArrowLeftRight size={22}/></span><div><p className="text-xs font-semibold uppercase tracking-[.16em] text-[#B47A68]">Financial management</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Transactions</h1><p className="mt-1 text-xs text-[#888]">Record income and expenses, then review and filter transaction records.</p></div></div><div className="flex items-center gap-3"><span className="rounded-xl bg-[#F7F6F3] px-4 py-3 text-xs font-medium text-[#777]">{rows.length.toLocaleString("en-IN")} records</span><button onClick={()=>void load()} disabled={busy} aria-label="Refresh transactions" className="rounded-xl border border-[#E9E8E5] bg-white p-3 text-[#666] transition hover:bg-[#F7F6F3] disabled:opacity-50"><RefreshCw size={17} className={busy?"animate-spin":""}/></button></div></header>
   {error&&<p className="rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
   <form onSubmit={save} className="space-y-4 rounded-2xl border border-[#ECE8E1] bg-white p-5">
    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Record transaction</h2><div className="flex rounded-xl bg-[#F5F4F1] p-1"><button type="button" onClick={()=>{setKind("income");setMode("bank_transfer");}} className={"rounded-lg px-4 py-2 text-sm "+(kind==="income"?"bg-white shadow":"")}>Income</button><button type="button" onClick={()=>{setKind("expense");setMode("upi");}} className={"rounded-lg px-4 py-2 text-sm "+(kind==="expense"?"bg-white shadow":"")}>Expense</button></div></div>
