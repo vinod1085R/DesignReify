@@ -67,7 +67,7 @@ const emptyForm: ProjectPayload = {
 };
 
 const inputClass =
-  "w-full border border-[#E9E8E5] rounded-xl p-3 text-sm outline-none focus:border-[#F77F73] bg-white";
+  "w-full border border-[#E9E8E5] rounded-xl p-3 text-sm outline-none focus:border-[#F0786D] focus:ring-4 focus:ring-[#F0786D]/10 bg-white";
 
 function formatDate(value:string){const parts=value.slice(0,10).split("-");return parts.length===3?parts[2]+"-"+parts[1]+"-"+parts[0]:value;}
 
