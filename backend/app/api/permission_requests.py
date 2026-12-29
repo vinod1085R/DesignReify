@@ -16,7 +16,7 @@ from app.models import (
     AuditLog,
 )
 
-from app.core.permissions import ALL_PERMISSIONS
+from app.core.permissions import ALL_PERMISSIONS, WORKER_REQUESTABLE_PERMISSIONS
 
 from app.schemas.permission_request import (
     PermissionRequestCreate,
@@ -76,7 +76,7 @@ def create_permission_request(
             detail="Only workers can request additional permissions.",
         )
 
-    if data.permission_key not in ALL_PERMISSIONS:
+    if data.permission_key not in WORKER_REQUESTABLE_PERMISSIONS:
         raise HTTPException(
             status_code=400,
             detail="Invalid permission selected.",
@@ -244,7 +244,7 @@ def review_permission_request(
             detail="Permission requests are only available to workers.",
         )
 
-    if request.permission_key not in ALL_PERMISSIONS:
+    if request.permission_key not in WORKER_REQUESTABLE_PERMISSIONS:
         raise HTTPException(
             status_code=400,
             detail="The requested permission is no longer valid.",
