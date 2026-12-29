@@ -357,123 +357,144 @@ export async function updateUserPermission(
 // ================= PROJECTS API =================
 
 export type ProjectType =
-  | "Apartment" | "Villa" | "Independent House" | "Plot" | "Office" | "Commercial";
-export type ProjectStatus =
-  | "Planning" | "Quoted" | "In Progress" | "On Hold" | "Completed" | "Cancelled";
+  | "Apartment"
+  | "Villa"
+  | "Independent House"
+  | "Plot"
+  | "Office"
+  | "Commercial";
 
-export interface ProjectProprietor {
-  id: string;
-  full_name: string;
-  email: string;
-}
-export interface ProjectFinancialLine {
-  user_id: string;
-  name: string;
-  account_holder_id: string | null;
-  received: string;
-  spent: string;
-  balance: string;
-}
+export type ProjectStatus =
+  | "Planning"
+  | "Quoted"
+  | "In Progress"
+  | "On Hold"
+  | "Completed"
+  | "Cancelled";
+
 export interface ProjectRecord {
   id: string;
-  name: string;
-  project_type: ProjectType;
   client_name: string | null;
   client_phone: string | null;
-  client_email?: string | null;
+  client_email: string | null;
   client_address: string | null;
-  location?: string | null;
+  name: string;
+  project_type: ProjectType;
+  location: string | null;
   budget: string;
+  total_received?: string;
+  total_expenditure?: string;
+  pending_from_client?: string;
+  project_cash_balance?: string;
+  manager_ids: string[];
+  start_date: string | null;
+  deadline: string | null;
   status: ProjectStatus;
-  start_date?: string | null;
-  deadline?: string | null;
-  progress?: number;
-  description?: string | null;
+  progress: number;
+  description: string | null;
   created_at: string;
   updated_at: string;
-  proprietor_ids: string[];
-  proprietors: ProjectProprietor[];
-  total_received: string;
-  total_expenditure: string;
-  pending_from_client: string;
-  project_cash_balance: string;
-  proprietor_financials: ProjectFinancialLine[];
 }
+
 export interface ProjectPayload {
-  name: string;
-  project_type: ProjectType;
   client_name: string | null;
   client_phone: string | null;
+  client_email: string | null;
   client_address: string | null;
+  name: string;
+  project_type: ProjectType;
+  location: string | null;
   budget: number;
+  start_date: string | null;
+  deadline: string | null;
   status: ProjectStatus;
-  proprietor_ids: string[];
+  progress: number;
+  description: string | null;
+  manager_ids: string[];
 }
-export async function getProjectProprietors(): Promise<ProjectProprietor[]> {
-  return authenticatedRequest<ProjectProprietor[]>("/api/projects/proprietors");
-}
+
+export interface EligibleProprietor { id: string; full_name: string; email: string; }
+export const getEligibleProprietors = () => authenticatedRequest<EligibleProprietor[]>("/api/projects/eligible-proprietors");
+
 export async function getProjects(
-  query = "", status = "", projectType = "", proprietorId = ""
+  query = "",
+  status = "",
+  projectType = "",
+  proprietorId = ""
 ): Promise<ProjectRecord[]> {
   const params = new URLSearchParams();
+
   if (query.trim()) params.set("q", query.trim());
   if (status) params.set("status", status);
   if (projectType) params.set("project_type", projectType);
   if (proprietorId) params.set("proprietor_id", proprietorId);
-  return authenticatedRequest<ProjectRecord[]>(`/api/projects${params.size ? `?${params}` : ""}`);
-}
-export const createProject = (data: ProjectPayload) =>
-  authenticatedRequest<ProjectRecord>("/api/projects", { method: "POST", body: JSON.stringify(data) });
-export const updateProject = (id: string, data: Partial<ProjectPayload>) =>
-  authenticatedRequest<ProjectRecord>(`/api/projects/${id}`, { method: "PATCH", body: JSON.stringify(data) });
-export const deleteProject = (id: string) =>
-  authenticatedRequest<void>(`/api/projects/${id}`, { method: "DELETE" });
 
-export interface AccountHolderRecord {
-  id: string; name: string; notes: string | null; is_active: boolean;
-  ledger_type: "PROPRIETOR" | "COMPANY" | "LEGACY"; user_id: string | null; created_at: string;
+  const suffix = params.toString()
+    ? `?${params.toString()}`
+    : "";
+
+  return authenticatedRequest<ProjectRecord[]>(
+    `/api/projects${suffix}`
+  );
 }
-export type PaymentMode = "cash" | "online";
-export type PaymentMethod = "cash" | "bank_transfer" | "upi" | "neft";
-export interface TransactionRecord {
-  id: string; project_id: string | null; account_holder_id: string;
-  transaction_type: "income" | "expense"; category: string; amount: string;
-  transaction_date: string; payment_mode: PaymentMode; payment_method: PaymentMethod;
-  description: string | null; reference: string | null;
+
+export async function createProject(
+  data: ProjectPayload
+): Promise<ProjectRecord> {
+  return authenticatedRequest<ProjectRecord>(
+    "/api/projects",
+    {
+      method: "POST",
+      body: JSON.stringify(data),
+    }
+  );
 }
-export interface TransactionPayload {
-  project_id: string | null; account_holder_id: string;
-  transaction_type: "income" | "expense"; category: string; amount: string | number;
-  transaction_date: string; payment_mode: PaymentMode; payment_method: PaymentMethod;
-  description: string | null; reference: string | null;
+
+export async function updateProject(
+  id: string,
+  data: ProjectPayload
+): Promise<ProjectRecord> {
+  return authenticatedRequest<ProjectRecord>(
+    `/api/projects/${id}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }
+  );
 }
-export interface AccountingSummary {
-  total_income: number; total_expense: number; net_balance: number;
-  cash_received: number; cash_spent: number; online_received: number; online_spent: number;
+
+export async function deleteProject(id: string): Promise<void> {
+  await authenticatedRequest<void>(
+    `/api/projects/${id}`,
+    { method: "DELETE" }
+  );
 }
-export const getAccountHolders = () =>
-  authenticatedRequest<AccountHolderRecord[]>("/api/account-holders");
-export const getTransactions = (filters: {
-  project_id?: string; account_holder_id?: string; transaction_type?: string;
-  payment_mode?: string; payment_method?: string; start_date?: string; end_date?: string;
-} = {}) => {
-  const q = new URLSearchParams({ limit: "2000" });
-  Object.entries(filters).forEach(([k,v]) => { if (v) q.set(k, v); });
-  return authenticatedRequest<TransactionRecord[]>(`/api/transactions?${q}`);
+
+export interface AccountHolderRecord { id: string; name: string; notes: string | null; is_active: boolean; created_at: string; }
+export interface TransactionRecord { id: string; project_id: string | null; account_holder_id: string | null; transaction_type: "income" | "expense"; category: string; amount: string; transaction_date: string; description: string | null; reference: string | null; }
+export interface AccountingSummary { total_income: number; total_expense: number; net_balance: number; }
+export type TransactionPayload = Omit<TransactionRecord, "id">;
+export const getAccountHolders = () => authenticatedRequest<AccountHolderRecord[]>("/api/account-holders");
+export const createAccountHolder = (name: string) => authenticatedRequest<AccountHolderRecord>("/api/account-holders", { method: "POST", body: JSON.stringify({ name }) });
+export const updateAccountHolder = (id: string, data: Partial<Pick<AccountHolderRecord, "name" | "is_active" | "notes">>) => authenticatedRequest<AccountHolderRecord>(`/api/account-holders/${id}`, { method: "PATCH", body: JSON.stringify(data) });
+export const getTransactions = async (filters: { project_id?: string; account_holder_id?: string; transaction_type?: string; start_date?: string; end_date?: string } = {}): Promise<TransactionRecord[]> => {
+  const pageSize = 2000;
+  const all: TransactionRecord[] = [];
+  let skip = 0;
+  while (true) {
+    const q = new URLSearchParams({ limit: String(pageSize), skip: String(skip) });
+    Object.entries(filters).forEach(([key, value]) => { if (value) q.set(key, value); });
+    const page = await authenticatedRequest<TransactionRecord[]>(`/api/transactions?${q.toString()}`);
+    all.push(...page);
+    if (page.length < pageSize) break;
+    skip += pageSize;
+  }
+  return all;
 };
-export const createTransaction = (data: TransactionPayload) =>
-  authenticatedRequest<TransactionRecord>("/api/transactions", { method: "POST", body: JSON.stringify(data) });
-export const updateTransaction = (id: string, data: Partial<TransactionPayload>) =>
-  authenticatedRequest<TransactionRecord>(`/api/transactions/${id}`, { method: "PATCH", body: JSON.stringify(data) });
-export const deleteTransaction = (id: string) =>
-  authenticatedRequest<void>(`/api/transactions/${id}`, { method: "DELETE" });
-export const getAccountingSummary = (filters: {
-  project_id?: string; account_holder_id?: string; start_date?: string; end_date?: string;
-} = {}) => {
-  const q = new URLSearchParams();
-  Object.entries(filters).forEach(([k,v]) => { if (v) q.set(k,v); });
-  return authenticatedRequest<AccountingSummary>(`/api/accounting/summary${q.size ? `?${q}` : ""}`);
-};
+export const createTransaction = (data: Omit<TransactionPayload, "id">) => authenticatedRequest<TransactionRecord>("/api/transactions", { method: "POST", body: JSON.stringify(data) });
+export const updateTransaction = (id: string, data: Partial<Omit<TransactionPayload, "id">>) => authenticatedRequest<TransactionRecord>(`/api/transactions/${id}`, { method: "PATCH", body: JSON.stringify(data) });
+export const deleteTransaction = (id: string) => authenticatedRequest<void>(`/api/transactions/${id}`, { method: "DELETE" });
+export const getAccountingSummary = (filters: { project_id?: string; account_holder_id?: string; start_date?: string; end_date?: string } = {}) => { const q = new URLSearchParams(); Object.entries(filters).forEach(([k,v]) => { if(v) q.set(k,v); }); return authenticatedRequest<AccountingSummary>(`/api/accounting/summary${q.size ? `?${q.toString()}` : ""}`); };
 
 export type BillingDocumentType = "GST_INVOICE" | "PERFORMANCE_INVOICE" | "QUOTATION" | "IGST_INVOICE" | "PURCHASE_BILL";
 export interface BillingLineItem { description: string; details: string | null; amount: string; }
@@ -495,5 +516,5 @@ export const updateBillingDocument = (id:string, data: Parameters<typeof createB
 export const deleteBillingDocument = (id:string) => authenticatedRequest<void>(`/api/billing/documents/${id}`,{method:"DELETE"});
 
 export interface DashboardHolderSummary { id: string; name: string; total_income: string; total_expense: string; net_balance: string; }
-export interface DashboardOverview { summary: AccountingSummary; account_holders: DashboardHolderSummary[]; outstanding_total: string; projects: (ProjectRecord & {total_received:string;total_expenditure:string;pending_from_client:string;project_cash_balance:string})[]; recent_transactions: {id:string;category:string;transaction_type:"income"|"expense";amount:string;transaction_date:string;description:string|null}[]; }
+export interface DashboardOverview { summary: AccountingSummary; account_holders: DashboardHolderSummary[]; outstanding_total: string; monthly_financials?: {month:number;income:number|string;expense:number|string}[]; projects: (ProjectRecord & {total_received:string;total_expenditure:string;pending_from_client:string;project_cash_balance:string})[]; recent_transactions: {id:string;category:string;transaction_type:"income"|"expense";amount:string;transaction_date:string;description:string|null}[]; }
 export const getDashboardOverview = () => authenticatedRequest<DashboardOverview>("/api/dashboard/overview");

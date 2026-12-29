@@ -50,7 +50,6 @@ const AVAILABLE_PERMISSIONS = [
       { key: "billing.delete", label: "Delete Bills" },
     ],
   },
-
 ];
 
 export default function WorkerPermissions() {

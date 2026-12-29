@@ -37,6 +37,7 @@ PERMISSION_GROUPS = {
         },
     },
 
+
     "users": {
         "label": "User Management",
         "permissions": {

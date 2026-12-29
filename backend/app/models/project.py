@@ -2,18 +2,15 @@ import uuid
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
-from sqlalchemy import (
-    Column, Date, DateTime, ForeignKey, Numeric, String, Table, Text
-)
+from sqlalchemy import Column, Date, DateTime, ForeignKey, Numeric, String, Table, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
 project_proprietors = Table(
-    "project_proprietors",
-    Base.metadata,
+    "project_proprietors", Base.metadata,
     Column("project_id", ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True),
-    Column("user_id", ForeignKey("users.id", ondelete="RESTRICT"), primary_key=True),
+    Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
 )
 
 
@@ -34,7 +31,11 @@ class Project(Base):
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="Planning", index=True)
     progress: Mapped[int] = mapped_column(nullable=False, default=0)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    managers = relationship("User", secondary=project_proprietors, lazy="selectin")
+
+    @property
+    def manager_ids(self) -> list[uuid.UUID]:
+        return [manager.id for manager in self.managers]
+
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)
-
-    proprietors = relationship("User", secondary=project_proprietors, lazy="selectin")
