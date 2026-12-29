@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   ShieldCheck, Clock, CheckCircle2, XCircle, RefreshCw,
-  UserRound, ChevronDown, ChevronRight, LockKeyhole, UnlockKeyhole,
+  UserRound, ChevronDown, ChevronRight, LockKeyhole, UnlockKeyhole, Trash2,
 } from "lucide-react";
 import {
   getUsers,
@@ -9,6 +9,7 @@ import {
   updateUserPermission,
   getAllPermissionRequests,
   reviewPermissionRequest,
+  deletePermissionRequest,
   type ManagedUser,
   type PermissionRequestItem,
 } from "../services/api";
@@ -79,6 +80,18 @@ export default function ProprietorPermissionRequests() {
     } finally {
       setActionKey(null);
     }
+  };
+
+  const deleteRequest = async (request: PermissionRequestItem) => {
+    if (!window.confirm("Delete this request from " + request.full_name + "'s history? This cannot be undone.")) return;
+    try {
+      setActionKey(request.id); setError(""); setSuccess("");
+      await deletePermissionRequest(request.id);
+      setSuccess(request.full_name + "'s request was removed from history.");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to delete this request.");
+    } finally { setActionKey(null); }
   };
 
   const setModuleAccess = async (worker: WorkerRecord, module: typeof MODULES[number], enabled: boolean) => {
@@ -214,6 +227,23 @@ export default function ProprietorPermissionRequests() {
                         })}
                       </div>
 
+                      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                        <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+                          <p className="text-sm font-semibold text-[#292929]">Dashboard</p>
+                          <p className="mt-1 text-xs leading-5 text-gray-600">Automatically available in view-only mode. No approval required.</p>
+                          <span className="mt-3 inline-flex rounded-full bg-blue-100 px-2.5 py-1 text-[10px] font-semibold text-blue-700">AUTOMATIC · VIEW ONLY</span>
+                        </div>
+                        {[
+                          { label: "Billing", detail: "Proprietor-only · workers cannot access billing." },
+                          { label: "User Management", detail: "Proprietor-only · workers cannot manage users." },
+                          { label: "Security & Audit", detail: "Proprietor-only · workers cannot view audit history." },
+                        ].map(item => <div key={item.label} className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                          <p className="text-sm font-semibold text-gray-700">{item.label}</p>
+                          <p className="mt-1 text-xs leading-5 text-gray-500">{item.detail}</p>
+                          <span className="mt-3 inline-flex rounded-full bg-gray-200 px-2.5 py-1 text-[10px] font-semibold text-gray-600">RESTRICTED</span>
+                        </div>)}
+                      </div>
+
                       <div className="rounded-xl border border-[#EAE7E1] bg-white">
                         <div className="flex items-center justify-between border-b border-[#F0EEEA] px-4 py-3">
                           <div>
@@ -222,19 +252,23 @@ export default function ProprietorPermissionRequests() {
                           </div>
                           <span className="text-xs text-gray-400">{worker.requests.length} total</span>
                         </div>
-                        {pending.length === 0 ? (
-                          <p className="p-5 text-sm text-gray-500">No pending requests from this worker.</p>
+                        {worker.requests.length === 0 ? (
+                          <p className="p-5 text-sm text-gray-500">No request history from this worker.</p>
                         ) : (
                           <div className="divide-y divide-[#F0EEEA]">
-                            {pending.map(request => (
+                            {worker.requests.map(request => (
                               <div key={request.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                                 <div>
                                   <p className="text-sm font-semibold text-[#292929]">{request.permission_label}</p>
                                   <p className="mt-1 flex items-center gap-1 text-xs text-gray-400"><Clock size={12} />{new Date(request.created_at).toLocaleString("en-IN")}</p>
                                 </div>
-                                <div className="flex gap-2">
-                                  <button onClick={() => void review(request, "APPROVE")} disabled={actionKey !== null || !worker.user.is_active || !worker.user.is_verified} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"><CheckCircle2 size={14} />Approve</button>
-                                  <button onClick={() => void review(request, "REJECT")} disabled={actionKey !== null} className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"><XCircle size={14} />Reject</button>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className={"rounded-full px-2.5 py-1 text-[10px] font-semibold " + (request.status === "APPROVED" ? "bg-green-50 text-green-700" : request.status === "REJECTED" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700")}>{request.status}</span>
+                                  {request.status === "PENDING" && <>
+                                    <button onClick={() => void review(request, "APPROVE")} disabled={actionKey !== null || !worker.user.is_active || !worker.user.is_verified} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"><CheckCircle2 size={14} />Approve</button>
+                                    <button onClick={() => void review(request, "REJECT")} disabled={actionKey !== null} className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"><XCircle size={14} />Reject</button>
+                                  </>}
+                                  <button onClick={() => void deleteRequest(request)} disabled={actionKey !== null} title="Delete from history" className="rounded-lg border border-gray-200 p-2 text-gray-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"><Trash2 size={14} /></button>
                                 </div>
                               </div>
                             ))}
@@ -249,7 +283,7 @@ export default function ProprietorPermissionRequests() {
           </div>
         )}
       </section>
-      <p className="text-xs text-gray-400">Dashboard remains view-only for every active, verified worker. Billing and User Management remain proprietor-only.</p>
+      <p className="text-xs text-gray-400">Dashboard is automatically view-only. Billing, User Management and Security & Audit remain proprietor-only. Request history can be deleted without changing granted permissions.</p>
     </div>
   );
 }
