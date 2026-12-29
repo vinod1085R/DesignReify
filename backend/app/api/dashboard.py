@@ -17,10 +17,11 @@ def overview(db: Session = Depends(get_db), user: User = Depends(get_current_use
     if not has_permission(db, user, "dashboard.view"):
         raise HTTPException(status_code=403, detail="You do not have permission to view the dashboard.")
 
-    income = db.scalar(select(func.coalesce(func.sum(FinancialTransaction.amount), 0)).where(FinancialTransaction.transaction_type == "income")) or 0
-    expense = db.scalar(select(func.coalesce(func.sum(FinancialTransaction.amount), 0)).where(FinancialTransaction.transaction_type == "expense")) or 0
+    can_view_accounts = has_permission(db, user, "accounts.view")
+    income = (db.scalar(select(func.coalesce(func.sum(FinancialTransaction.amount), 0)).where(FinancialTransaction.transaction_type == "income")) or 0) if can_view_accounts else 0
+    expense = (db.scalar(select(func.coalesce(func.sum(FinancialTransaction.amount), 0)).where(FinancialTransaction.transaction_type == "expense")) or 0) if can_view_accounts else 0
 
-    holders = list(db.scalars(select(AccountHolder).order_by(AccountHolder.name)).all())
+    holders = list(db.scalars(select(AccountHolder).order_by(AccountHolder.name)).all()) if can_view_accounts else []
     holder_rows = []
     for holder in holders:
         if holder.name.strip().casefold() == "company":
@@ -33,14 +34,14 @@ def overview(db: Session = Depends(get_db), user: User = Depends(get_current_use
         holder_rows.append({"id": str(holder.id), "name": display_name, "total_income": holder_income, "total_expense": holder_expense, "net_balance": holder_income-holder_expense})
 
     total_budget = db.scalar(select(func.coalesce(func.sum(Project.budget), 0))) or 0
-    project_income = db.scalar(select(func.coalesce(func.sum(FinancialTransaction.amount), 0)).where(FinancialTransaction.transaction_type == "income", FinancialTransaction.project_id.is_not(None))) or 0
-    outstanding_total = max(0, total_budget-project_income)
+    project_income = (db.scalar(select(func.coalesce(func.sum(FinancialTransaction.amount), 0)).where(FinancialTransaction.transaction_type == "income", FinancialTransaction.project_id.is_not(None))) or 0) if can_view_accounts else 0
+    outstanding_total = max(0, total_budget-project_income) if can_view_accounts else 0
 
     projects = list(db.scalars(select(Project).order_by(Project.created_at.desc())).all())
     project_rows = []
     for project in projects:
-        received = db.scalar(select(func.coalesce(func.sum(FinancialTransaction.amount), 0)).where(FinancialTransaction.project_id == project.id, FinancialTransaction.transaction_type == "income")) or 0
-        spent = db.scalar(select(func.coalesce(func.sum(FinancialTransaction.amount), 0)).where(FinancialTransaction.project_id == project.id, FinancialTransaction.transaction_type == "expense")) or 0
+        received = (db.scalar(select(func.coalesce(func.sum(FinancialTransaction.amount), 0)).where(FinancialTransaction.project_id == project.id, FinancialTransaction.transaction_type == "income")) or 0) if can_view_accounts else 0
+        spent = (db.scalar(select(func.coalesce(func.sum(FinancialTransaction.amount), 0)).where(FinancialTransaction.project_id == project.id, FinancialTransaction.transaction_type == "expense")) or 0) if can_view_accounts else 0
         project_rows.append({"id": str(project.id), "name": project.name, "client_name": project.client_name, "status": project.status, "progress": project.progress, "budget": project.budget, "total_received": received, "total_expenditure": spent, "pending_from_client": max(0, project.budget-received), "project_cash_balance": received-spent})
 
     monthly_rows = db.execute(
@@ -51,7 +52,7 @@ def overview(db: Session = Depends(get_db), user: User = Depends(get_current_use
         )
         .where(func.extract("year", FinancialTransaction.transaction_date) == current_date.today().year)
         .group_by(func.extract("month", FinancialTransaction.transaction_date), FinancialTransaction.transaction_type)
-    ).all()
+    ).all() if can_view_accounts else []
     monthly_map = {month: {"income": 0, "expense": 0} for month in range(1, 13)}
     for month, kind, amount in monthly_rows:
         monthly_map[int(month)][kind] = float(amount or 0)
@@ -60,7 +61,7 @@ def overview(db: Session = Depends(get_db), user: User = Depends(get_current_use
         for month in range(1, 13)
     ]
 
-    recent = list(db.scalars(select(FinancialTransaction).order_by(FinancialTransaction.transaction_date.desc(), FinancialTransaction.created_at.desc()).limit(8)).all())
+    recent = list(db.scalars(select(FinancialTransaction).order_by(FinancialTransaction.transaction_date.desc(), FinancialTransaction.created_at.desc()).limit(8)).all()) if can_view_accounts else []
     return {
         "summary": {"total_income": income, "total_expense": expense, "net_balance": income-expense},
         "account_holders": holder_rows,
