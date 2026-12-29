@@ -86,11 +86,6 @@ export default function WorkerPermissions() {
       return;
     }
 
-    if (reason.trim().length < 10) {
-      setError("Please provide a reason of at least 10 characters.");
-      return;
-    }
-
     const existing = requests.find(
       (request) =>
         request.permission_key === selectedPermission &&
@@ -208,7 +203,7 @@ export default function WorkerPermissions() {
           </select>
 
           <label className="mb-2 mt-5 block text-sm font-medium text-gray-700">
-            Reason for requesting access
+            Reason for requesting access <span className="font-normal text-gray-400">(Optional)</span>
           </label>
 
           <textarea
@@ -216,7 +211,7 @@ export default function WorkerPermissions() {
             onChange={(e) => setReason(e.target.value)}
             rows={5}
             maxLength={1000}
-            placeholder="Explain why you need this permission..."
+            placeholder="Add a reason if you wish (optional)..."
             className="w-full resize-none rounded-xl border border-[#E8E4DC] px-4 py-3 text-sm outline-none focus:border-[#F0786D] focus:ring-4 focus:ring-[#F0786D]/10"
           />
 
@@ -300,9 +295,9 @@ export default function WorkerPermissions() {
                     </span>
                   </div>
 
-                  <p className="mt-3 text-sm text-gray-600">
-                    {request.reason}
-                  </p>
+                  {request.reason && (
+                    <p className="mt-3 text-sm text-gray-600">{request.reason}</p>
+                  )}
 
                   {request.review_note && (
                     <p className="mt-3 rounded-lg bg-gray-50 p-3 text-xs text-gray-600">
