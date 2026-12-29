@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.permissions import ALL_PERMISSIONS
+from app.core.permissions import ALL_PERMISSIONS, WORKER_REQUESTABLE_PERMISSIONS
 from app.models.user import User, UserRole
 from app.models.permission import UserPermission
 
@@ -10,6 +10,27 @@ WORKER_RESTRICTED_PERMISSIONS = {
     "users.manage_permissions", "security.view_audit_logs",
 }
 
+# Existing API permission checks are mapped to a small set of module approvals.
+PERMISSION_TO_MODULE = {
+    "dashboard.view": "dashboard.view",
+    "projects.view": "projects.access",
+    "projects.create": "projects.access",
+    "projects.edit": "projects.access",
+    "projects.delete": "projects.access",
+    "accounts.view": "accounts.access",
+    "accounts.create": "transactions.access",
+    "accounts.edit": "transactions.access",
+    "accounts.correct": "transactions.access",
+    "accounts.delete": "transactions.access",
+    "billing.view": "billing.access",
+    "billing.create": "billing.access",
+    "billing.edit": "billing.access",
+    "billing.delete": "billing.access",
+}
+
+def _enabled_keys(db: Session, user: User) -> set[str]:
+    rows = db.scalars(select(UserPermission).where(UserPermission.user_id == user.id)).all()
+    return {row.permission_key for row in rows if row.is_enabled}
 
 def has_permission(db: Session, user: User, permission_key: str) -> bool:
     if permission_key not in ALL_PERMISSIONS or not user.is_active or not user.is_verified:
@@ -18,12 +39,12 @@ def has_permission(db: Session, user: User, permission_key: str) -> bool:
         return True
     if user.role != UserRole.DATA_ENTRY or permission_key in WORKER_RESTRICTED_PERMISSIONS:
         return False
-    permission = db.scalar(select(UserPermission).where(
-        UserPermission.user_id == user.id,
-        UserPermission.permission_key == permission_key,
-    ))
-    return bool(permission and permission.is_enabled)
-
+    enabled = _enabled_keys(db, user)
+    module_key = PERMISSION_TO_MODULE.get(permission_key, permission_key)
+    # Compatibility: previously approved individual CRUD permissions continue working.
+    return module_key in enabled or permission_key in enabled or (
+        permission_key == "dashboard.view"
+    )
 
 def get_user_permissions(db: Session, user: User) -> dict[str, bool]:
     if not user.is_active or not user.is_verified:
@@ -32,23 +53,17 @@ def get_user_permissions(db: Session, user: User) -> dict[str, bool]:
         return {key: True for key in ALL_PERMISSIONS}
     if user.role != UserRole.DATA_ENTRY:
         return {key: False for key in ALL_PERMISSIONS}
-    assigned = db.scalars(select(UserPermission).where(
-        UserPermission.user_id == user.id,
-    )).all()
-    enabled = {item.permission_key for item in assigned if item.is_enabled}
-    return {
-        key: key in enabled and key not in WORKER_RESTRICTED_PERMISSIONS
-        for key in ALL_PERMISSIONS
-    }
+    enabled = _enabled_keys(db, user)
+    result = {}
+    for key in ALL_PERMISSIONS:
+        module_key = PERMISSION_TO_MODULE.get(key, key)
+        result[key] = key not in WORKER_RESTRICTED_PERMISSIONS and (
+            module_key in enabled or key in enabled or key == "dashboard.view"
+        )
+    return result
 
-
-def update_user_permission(
-    db: Session,
-    target_user: User,
-    permission_key: str,
-    is_enabled: bool,
-    updated_by: User,
-) -> UserPermission:
+def update_user_permission(db: Session, target_user: User, permission_key: str,
+                           is_enabled: bool, updated_by: User) -> UserPermission:
     if updated_by.role != UserRole.SUPER_ADMIN:
         raise PermissionError("Only proprietors can manage user permissions.")
     if target_user.role != UserRole.DATA_ENTRY:
@@ -62,12 +77,8 @@ def update_user_permission(
         UserPermission.permission_key == permission_key,
     ))
     if permission is None:
-        permission = UserPermission(
-            user_id=target_user.id,
-            permission_key=permission_key,
-            is_enabled=is_enabled,
-            updated_by=updated_by.id,
-        )
+        permission = UserPermission(user_id=target_user.id, permission_key=permission_key,
+                                    is_enabled=is_enabled, updated_by=updated_by.id)
         db.add(permission)
     else:
         permission.is_enabled = is_enabled
