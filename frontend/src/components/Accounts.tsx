@@ -65,7 +65,7 @@ export default function Accounts(){
   {name:"Company ledger",holder:companyHolder,consolidated:true}
  ];
  const accountRows=(id:string)=>rows.filter(t=>t.account_holder_id===id);
- const filtered=useMemo(()=>rows.filter(t=>(!filter||t.transaction_type===filter)&&(!query||[t.category,t.description||"",t.amount,t.transaction_date,t.payment_method||"",projects.find(p=>p.id===t.project_id)?.name||"",holders.find(h=>h.id===t.account_holder_id)?.name||""].join(" ").toLowerCase().includes(query.toLowerCase()))),[rows,filter,query,projects,holders]);
+ const filtered=useMemo(()=>rows.filter(t=>(!filter||t.transaction_type===filter)&&(!query||[t.category,t.description||"",t.amount,t.transaction_date,t.payment_method||"",projects.find(p=>p.id===t.project_id)?.name||"",holders.find(h=>h.id===t.account_holder_id)?.name||""].join(" ").toLowerCase().includes(query.toLowerCase()))).sort((a,b)=>Date.parse(b.created_at||b.transaction_date)-Date.parse(a.created_at||a.transaction_date)),[rows,filter,query,projects,holders]);
 
  async function save(e:FormEvent){
   e.preventDefault();
