@@ -1072,7 +1072,7 @@ const visibleNavigation = navigation;
       {/* SIDEBAR */}
 
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-[260px] bg-[#292929] text-white flex flex-col transition-transform duration-300 ${
+        className={`fixed inset-y-0 left-0 z-50 h-screen w-[260px] bg-[#292929] text-white flex flex-col transition-transform duration-300 ${
           sidebarOpen
             ? "translate-x-0"
             : "-translate-x-full lg:translate-x-0"
@@ -1091,6 +1091,7 @@ const visibleNavigation = navigation;
 
         </div>
 
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-thin">
         <div className="px-5 pt-8 pb-3">
           <p className="text-[10px] font-semibold tracking-[0.2em] text-white/40 uppercase">
             Workspace
@@ -1168,6 +1169,7 @@ const visibleNavigation = navigation;
           </button>
 
         </nav>
+        </div>
 
         {/* SIDEBAR FOOTER */}
 
@@ -1205,7 +1207,7 @@ const visibleNavigation = navigation;
 
       {/* MAIN AREA */}
 
-      <main className="flex-1 min-w-0">
+      <main className="ml-0 min-w-0 flex-1 lg:ml-[260px]">
 
         {/* TOP BAR */}
 
@@ -1303,16 +1305,17 @@ const visibleNavigation = navigation;
 {activeTab === "Accounts" && <Accounts />}
 {activeTab === "Dashboard" && <DashboardPage />}
 {activeTab === "Billing" && <Billing />}
+{activeTab === "Settings" && <section className="mx-auto max-w-[1100px] p-5 md:p-8"><div className="mb-6"><p className="text-xs font-semibold uppercase tracking-[.2em] text-[#B47A68]">Workspace preferences</p><h1 className="mt-2 text-3xl font-semibold text-[#292724]">Settings</h1><p className="mt-1 text-sm text-[#89877F]">Manage your workspace session and account access.</p></div><div className="flex flex-col gap-4 rounded-2xl border border-[#ECE8E1] bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-semibold text-[#302D29]">Sign out of DesignReify</h2><p className="mt-1 text-sm text-[#89877F]">End your current session on this device.</p></div><button onClick={onLogout} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#292724] px-5 py-3 text-sm font-semibold text-white hover:bg-[#45413B]"><LogOut size={17}/> Log out</button></div></section>}
 
 <div
   className={`${
-    isProprietor && activeTab === "User Management"
+    (isProprietor && activeTab === "User Management") || activeTab === "Settings"
       ? "hidden"
       : ""
   } p-5 md:p-7 lg:p-8 max-w-[1800px] mx-auto`}
 >
   </div>
-        <div className={`${["User Management", "Projects", "Accounts", "Dashboard", "Billing"].includes(activeTab) ? "hidden" : ""} p-5 md:p-7 lg:p-8 max-w-[1800px] mx-auto`}>
+        <div className={`${["User Management", "Projects", "Accounts", "Dashboard", "Billing", "Settings"].includes(activeTab) ? "hidden" : ""} p-5 md:p-7 lg:p-8 max-w-[1800px] mx-auto`}>
 
           {/* WELCOME */}
 
