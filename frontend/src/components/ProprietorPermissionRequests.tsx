@@ -25,6 +25,7 @@ const MODULES = [
   { key: "projects.access", label: "Projects", description: "Create, view, edit and delete projects.", legacy: ["projects.view", "projects.create", "projects.edit", "projects.delete"] },
   { key: "accounts.access", label: "Accounts", description: "View account ledgers and financial summaries.", legacy: ["accounts.view"] },
   { key: "transactions.access", label: "Transactions", description: "Create, view, edit and delete income and expense entries.", legacy: ["accounts.create", "accounts.edit", "accounts.correct", "accounts.delete"] },
+  { key: "billing.access", label: "Billing", description: "Create, view, edit and manage permitted billing documents.", legacy: ["billing.view", "billing.create", "billing.edit", "billing.delete"] },
 ];
 
 export default function ProprietorPermissionRequests() {
@@ -191,7 +192,7 @@ export default function ProprietorPermissionRequests() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="rounded-full bg-[#F7F6F3] px-3 py-1.5 text-xs text-[#666]">{activeModules}/3 modules enabled</span>
+                      <span className="rounded-full bg-[#F7F6F3] px-3 py-1.5 text-xs text-[#666]">{activeModules}/4 modules enabled</span>
                       {pending.length > 0 && <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700">{pending.length} pending</span>}
                       {expanded ? <ChevronDown size={19} className="text-gray-400" /> : <ChevronRight size={19} className="text-gray-400" />}
                     </div>
@@ -199,7 +200,7 @@ export default function ProprietorPermissionRequests() {
 
                   {expanded && (
                     <div className="space-y-5 border-t border-[#F0EEEA] bg-[#FCFBF9] p-5 md:p-6">
-                      <div className="grid gap-3 lg:grid-cols-3">
+                      <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-4">
                         {MODULES.map(module => {
                           const enabled = Boolean(worker.permissions[module.key]);
                           const busy = actionKey === `${worker.user.id}:${module.key}`;
@@ -234,7 +235,6 @@ export default function ProprietorPermissionRequests() {
                           <span className="mt-3 inline-flex rounded-full bg-blue-100 px-2.5 py-1 text-[10px] font-semibold text-blue-700">AUTOMATIC · VIEW ONLY</span>
                         </div>
                         {[
-                          { label: "Billing", detail: "Proprietor-only · workers cannot access billing." },
                           { label: "User Management", detail: "Proprietor-only · workers cannot manage users." },
                           { label: "Security & Audit", detail: "Proprietor-only · workers cannot view audit history." },
                         ].map(item => <div key={item.label} className="rounded-xl border border-gray-200 bg-gray-50 p-4">
@@ -283,7 +283,7 @@ export default function ProprietorPermissionRequests() {
           </div>
         )}
       </section>
-      <p className="text-xs text-gray-400">Dashboard is automatically view-only. Billing, User Management and Security & Audit remain proprietor-only. Request history can be deleted without changing granted permissions.</p>
+      <p className="text-xs text-gray-400">Dashboard is automatically view-only. User Management and Security & Audit remain proprietor-only. Request history can be deleted without changing granted permissions.</p>
     </div>
   );
 }
