@@ -63,7 +63,8 @@ export default function Dashboard({onLogout}:{onLogout:()=>void}){
  const items=[
   {id:"dashboard" as const,label:"Dashboard",icon:LayoutDashboard},
   ...(isAdmin||workerPermissions["projects.view"]?[{id:"projects" as const,label:"Projects",icon:FolderKanban}]:[]),
-  ...(isAdmin||workerPermissions["accounts.view"]?[{id:"accounts" as const,label:"Accounts",icon:Wallet}]:[]),\n  ...(isAdmin||workerPermissions["transactions.access"]?[{id:"transactions" as const,label:"Transactions",icon:ArrowLeftRight}]:[]),
+  ...(isAdmin||workerPermissions["accounts.view"]?[{id:"accounts" as const,label:"Accounts",icon:Wallet} ]:[]),
+  ...(isAdmin||workerPermissions["transactions.access"]?[{id:"transactions" as const,label:"Transactions",icon:ArrowLeftRight}]:[]),
   ...(isAdmin?[{id:"billing" as const,label:"Billing",icon:ReceiptText}]:[]),
   ...(isAdmin?[{id:"users" as const,label:"User Management",icon:Users},{id:"permission-requests" as const,label:"Access Requests",icon:ShieldCheck}]:[{id:"permissions" as const,label:"My Permissions",icon:ShieldCheck}]),
  ];
