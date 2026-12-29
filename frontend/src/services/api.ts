@@ -330,6 +330,10 @@ export async function reviewPermissionRequest(
   );
 }
 
+export async function getMyPermissions(): Promise<UserPermissions> {
+  return authenticatedRequest<UserPermissions>("/api/permissions/me");
+}
+
 export async function getUserPermissions(
   userId: string
 ): Promise<UserPermissions> {
