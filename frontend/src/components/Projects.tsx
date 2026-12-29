@@ -243,11 +243,11 @@ export default function Projects() {
   ).length;
 
   return (
-    <div className="max-w-[1800px] mx-auto">
+    <div className="mx-auto w-full max-w-[1800px] space-y-6 p-5 md:p-7 lg:p-8">
 
       {/* HEADER */}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
+      <div className="flex flex-col gap-4 rounded-2xl border border-[#ECE8E1] bg-white p-5 shadow-[0_3px_16px_rgba(35,30,20,0.035)] sm:flex-row sm:items-center sm:justify-between md:p-6">
         <div>
           <h1 className="text-2xl font-semibold text-[#292929]">
             Projects
@@ -268,9 +268,9 @@ export default function Projects() {
 
       {/* SUMMARY CARDS */}
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
 
-        <div className="bg-white border border-[#E9E8E5] rounded-2xl p-5">
+        <div className="rounded-2xl border border-[#E9E8E5] bg-white p-5 shadow-[0_3px_16px_rgba(35,30,20,0.035)] transition-shadow hover:shadow-[0_8px_24px_rgba(35,30,20,0.06)]">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl bg-[#FFF0ED] flex items-center justify-center">
               <FolderKanban className="text-[#F77F73]" size={21} />
