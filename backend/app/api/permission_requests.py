@@ -304,3 +304,37 @@ def review_permission_request(
         raise
 
     return build_response(request, target_user)
+
+
+# ==========================================================
+# DELETE REQUEST FROM HISTORY
+# Workers may delete only their own request; proprietors may
+# clean up request history for any worker.
+# ==========================================================
+
+@router.delete("/{request_id}")
+def delete_permission_request(
+    request_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    request = db.get(PermissionRequest, request_id)
+    if request is None:
+        raise HTTPException(status_code=404, detail="Permission request not found.")
+
+    is_owner = request.user_id == current_user.id
+    is_proprietor = current_user.role == UserRole.SUPER_ADMIN
+    if not is_owner and not is_proprietor:
+        raise HTTPException(status_code=403, detail="You can delete only your own permission requests.")
+
+    db.add(AuditLog(
+        actor_user_id=current_user.id,
+        target_user_id=request.user_id,
+        action="DELETE_PERMISSION_REQUEST",
+        entity_type="PERMISSION_REQUEST",
+        entity_id=str(request.id),
+        details={"permission_key": request.permission_key, "status": request.status},
+    ))
+    db.delete(request)
+    db.commit()
+    return {"success": True, "message": "Permission request removed from history."}
