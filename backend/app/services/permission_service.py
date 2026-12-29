@@ -8,6 +8,7 @@ from app.models.permission import UserPermission
 WORKER_RESTRICTED_PERMISSIONS = {
     "users.view", "users.create", "users.edit", "users.deactivate",
     "users.manage_permissions", "security.view_audit_logs",
+    "billing.view", "billing.create", "billing.edit", "billing.delete",
 }
 
 # Existing API permission checks are mapped to a small set of module approvals.
