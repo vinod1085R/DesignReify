@@ -330,6 +330,12 @@ export async function reviewPermissionRequest(
   );
 }
 
+export async function deletePermissionRequest(requestId: string): Promise<void> {
+  await authenticatedRequest<void>(`/api/permission-requests/${requestId}`, {
+    method: "DELETE",
+  });
+}
+
 export async function getMyPermissions(): Promise<UserPermissions> {
   return authenticatedRequest<UserPermissions>("/api/permissions/me");
 }
