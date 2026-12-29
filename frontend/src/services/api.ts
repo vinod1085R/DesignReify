@@ -291,7 +291,7 @@ export async function getMyPermissionRequests(): Promise<PermissionRequestItem[]
 
 export async function submitPermissionRequest(
   permissionKey: string,
-  reason: string
+  reason = ""
 ): Promise<PermissionRequestItem> {
   return authenticatedRequest<PermissionRequestItem>(
     "/api/permission-requests",
