@@ -1,9 +1,5 @@
 import { useEffect, useState } from "react";
-import UserManagement from "./components/UserManagement";
-import Projects from "./components/Projects";
-import Accounts from "./components/Accounts";
 import Dashboard from "./components/Dashboard";
-import Billing from "./components/Billing";
 import {
   login as apiLogin,
   logout as apiLogout,
@@ -21,29 +17,6 @@ import {
   LockKeyhole,
   Mail,
   ArrowLeft,
-  LayoutDashboard,
-  Users,
-  FolderKanban,
-  Wallet,
-  ReceiptText,
-  Settings,
-  Search,
-  Bell,
-  Menu,
-  X,
-  TrendingUp,
-  TrendingDown,
-  IndianRupee,
-  ArrowUpRight,
-  ArrowDownRight,
-  Plus,
-  CalendarDays,
-  ChevronDown,
-  MoreHorizontal,
-  Clock3,
-  CircleCheck,
-  CircleAlert,
-  LogOut,
 } from "lucide-react";
 
 type Page =
@@ -54,78 +27,6 @@ type Page =
   | "register"
   | "verify";
 
-type NavigationItem = {
-  label: string;
-  icon: React.ElementType;
-};
-
-const navigation: NavigationItem[] = [
-  { label: "Dashboard", icon: LayoutDashboard },
-  { label: "Projects", icon: FolderKanban },
-  { label: "Accounts", icon: Wallet },
-  { label: "Billing", icon: ReceiptText },
-];
-
-const transactions = [
-  {
-    name: "Apartment Interior Design",
-    category: "Client Payment",
-    date: "21 Nov 2026",
-    amount: "+ ₹85,000",
-    type: "income",
-    status: "Completed",
-  },
-  {
-    name: "Office Expenses",
-    category: "Operating Expense",
-    date: "20 Nov 2026",
-    amount: "- ₹12,500",
-    type: "expense",
-    status: "Completed",
-  },
-  {
-    name: "Villa Project",
-    category: "Client Payment",
-    date: "19 Nov 2026",
-    amount: "+ ₹1,20,000",
-    type: "income",
-    status: "Completed",
-  },
-  {
-    name: "Staff Salary",
-    category: "Salary",
-    date: "18 Nov 2026",
-    amount: "- ₹35,000",
-    type: "expense",
-    status: "Pending",
-  },
-];
-
-const projects = [
-  {
-    name: "Luxury Apartment Interior",
-    client: "Rahul Sharma",
-    category: "Residential",
-    progress: 75,
-    status: "In Progress",
-  },
-  {
-    name: "Modern Villa Design",
-    client: "Priya Reddy",
-    category: "Villa",
-    progress: 45,
-    status: "In Progress",
-  },
-  {
-    name: "Corporate Office Interior",
-    client: "ABC Technologies",
-    category: "Commercial",
-    progress: 100,
-    status: "Completed",
-  },
-];
-
-// =====================================================
 // MAIN APP
 // =====================================================
 
