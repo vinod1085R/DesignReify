@@ -20,6 +20,7 @@ import {
   getTransactions,
   getBillingDocuments,
   getAccountHolders,
+  getEligibleProprietors,
   type ProjectRecord,
   type ProjectPayload,
   type ProjectType,
@@ -27,6 +28,7 @@ import {
   type TransactionRecord,
   type BillingDocumentRecord,
   type AccountHolderRecord,
+  type EligibleProprietor,
 } from "../services/api";
 
 const projectTypes: ProjectType[] = [
@@ -61,6 +63,7 @@ const emptyForm: ProjectPayload = {
   status: "Planning",
   progress: 0,
   description: "",
+  manager_ids: [],
 };
 
 const inputClass =
@@ -82,6 +85,8 @@ export default function Projects() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
+  const [proprietorFilter, setProprietorFilter] = useState("");
+  const [eligibleProprietors, setEligibleProprietors] = useState<EligibleProprietor[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -100,7 +105,7 @@ export default function Projects() {
     setError("");
 
     try {
-      const data = await getProjects(search, statusFilter, typeFilter);
+      const data = await getProjects(search, statusFilter, typeFilter, proprietorFilter);
       setProjects(data);
     } catch (err) {
       setError(
@@ -109,8 +114,10 @@ export default function Projects() {
     } finally {
       setLoading(false);
     }
-  }, [search, statusFilter, typeFilter]);
+  }, [search, statusFilter, typeFilter, proprietorFilter]);
 
+
+  useEffect(() => { void getEligibleProprietors().then(setEligibleProprietors).catch(() => setEligibleProprietors([])); }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -156,6 +163,7 @@ export default function Projects() {
       status: project.status,
       progress: project.progress,
       description: project.description ?? "",
+      manager_ids: project.manager_ids ?? [],
     });
 
     setError("");
@@ -180,6 +188,7 @@ export default function Projects() {
       budget: Number(form.budget),
       start_date: form.start_date || null,
       deadline: form.deadline || null,
+      manager_ids: form.manager_ids,
     };
 
     try {
@@ -311,7 +320,7 @@ export default function Projects() {
       {/* SEARCH AND FILTERS */}
 
       <div className="bg-white border border-[#E9E8E5] rounded-2xl p-4 mb-5">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
 
           <div className="relative">
             <Search
@@ -335,6 +344,11 @@ export default function Projects() {
             {projectStatuses.map((status) => (
               <option key={status} value={status}>{status}</option>
             ))}
+          </select>
+
+          <select value={proprietorFilter} onChange={(e) => setProprietorFilter(e.target.value)} className={inputClass}>
+            <option value="">All proprietors</option>
+            {eligibleProprietors.map((person) => <option key={person.id} value={person.id}>{person.full_name}</option>)}
           </select>
 
           <select
@@ -548,6 +562,19 @@ export default function Projects() {
                 </select>
               </div>
 
+              <div>
+                <label className="block text-sm mb-2 text-[#555555]">Assigned Proprietors *</label>
+                <div className="border border-[#E9E8E5] rounded-xl p-3 space-y-2 max-h-40 overflow-y-auto">
+                  {eligibleProprietors.length === 0 ? <p className="text-sm text-[#999]">No active, verified proprietors available.</p> : eligibleProprietors.map((person) => (
+                    <label key={person.id} className="flex items-center gap-3 text-sm">
+                      <input type="checkbox" checked={form.manager_ids.includes(person.id)} onChange={(e) => setForm({ ...form, manager_ids: e.target.checked ? [...form.manager_ids, person.id] : form.manager_ids.filter((id) => id !== person.id) })} />
+                      <span>{person.full_name} <span className="text-xs text-[#999]">({person.email})</span></span>
+                    </label>
+                  ))}
+                </div>
+                <p className="text-xs text-[#999] mt-1">Shared projects keep each proprietor’s financial transactions in their own ledger.</p>
+              </div>
+
               <div className="flex justify-end gap-3 pt-3">
                 <button
                   type="button"
@@ -559,7 +586,7 @@ export default function Projects() {
 
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={saving || eligibleProprietors.length === 0 || form.manager_ids.length === 0}
                   className="px-6 py-3 rounded-xl bg-[#F77F73] hover:bg-[#eb7166] text-white text-sm disabled:opacity-50"
                 >
                   {saving
