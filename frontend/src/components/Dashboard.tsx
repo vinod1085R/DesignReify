@@ -7,7 +7,7 @@ import Projects from "./Projects";
 import UserManagement from "./UserManagement";
 import WorkerPermissions from "./WorkerPermissions";
 const money=(v:number|string)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(v||0));
-const displayHolderName=(value:string)=>value.replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,"").replace(/[|·—–-(]\s*$/,"").replace(/[)<>]\s*$/,"").trim()||value;
+const displayHolderName=(value:string)=>value.replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,"").replace(/[|·—–(\-]\s*$/,"").replace(/[)<>]\s*$/,"").trim()||value;
 function DashboardOverviewPage({onNavigate}:{onNavigate:(tab:WorkspaceTab)=>void}){
  const [data,setData]=useState<DashboardOverview|null>(null),[error,setError]=useState(""),[loading,setLoading]=useState(true);
  async function load(){setLoading(true);try{setData(await getDashboardOverview());setError("");}catch(e){setError(e instanceof Error?e.message:"Unable to load dashboard.");}finally{setLoading(false);}}
