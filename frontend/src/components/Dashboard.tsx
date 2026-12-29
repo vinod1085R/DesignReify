@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Activity, ArrowDownRight, ArrowUpRight, ArrowLeftRight, Plus, BriefcaseBusiness, RefreshCw, Wallet, LayoutDashboard, FolderKanban, ReceiptText, Users, Settings, LogOut, Menu, X, ShieldCheck, Bell, Search, ChevronDown } from "lucide-react";
-import { getDashboardOverview, getStoredUser, type DashboardOverview } from "../services/api";
+import { getDashboardOverview, getStoredUser, getUserPermissions, type DashboardOverview } from "../services/api";
 import Accounts from "./Accounts";
 import Transactions from "./Transactions";
 import Billing from "./Billing";
@@ -54,16 +54,19 @@ function SidebarBrand(){return <div className="flex items-center gap-3"><img src
 export default function Dashboard({onLogout}:{onLogout:()=>void}){
  const [active,setActive]=useState<WorkspaceTab>("dashboard");
  const [sidebarOpen,setSidebarOpen]=useState(false);
+ const [workerPermissions,setWorkerPermissions]=useState<Record<string,boolean>>({});
+ const [permissionsLoading,setPermissionsLoading]=useState(true);
  const user=getStoredUser();
  const isAdmin=user?.role==="SUPER_ADMIN";
+ useEffect(()=>{let alive=true; if(isAdmin){setPermissionsLoading(false);return;} getUserPermissions(user?.user_id||"").then(result=>{if(alive)setWorkerPermissions(result.permissions||{});}).catch(()=>{if(alive)setWorkerPermissions({});}).finally(()=>{if(alive)setPermissionsLoading(false);}); return ()=>{alive=false;};},[]);
  const items=[
-  {id:"dashboard" as const,label:"Dashboard",icon:LayoutDashboard},
-  {id:"projects" as const,label:"Projects",icon:FolderKanban},
-  {id:"accounts" as const,label:"Accounts",icon:Wallet},
-  {id:"transactions" as const,label:"Transactions",icon:ArrowLeftRight},
-  {id:"billing" as const,label:"Billing",icon:ReceiptText},
+  ...(isAdmin||workerPermissions["dashboard.view"]?[{id:"dashboard" as const,label:"Dashboard",icon:LayoutDashboard}]:[]),
+  ...(isAdmin||workerPermissions["projects.view"]?[{id:"projects" as const,label:"Projects",icon:FolderKanban}]:[]),
+  ...(isAdmin||workerPermissions["accounts.view"]?[{id:"accounts" as const,label:"Accounts",icon:Wallet},{id:"transactions" as const,label:"Transactions",icon:ArrowLeftRight}]:[]),
+  ...(isAdmin||workerPermissions["billing.view"]?[{id:"billing" as const,label:"Billing",icon:ReceiptText}]:[]),
   ...(isAdmin?[{id:"users" as const,label:"User Management",icon:Users}]:[{id:"permissions" as const,label:"My Permissions",icon:ShieldCheck}]),
  ];
+ useEffect(()=>{if(!isAdmin&&!permissionsLoading&&!items.some(item=>item.id===active))setActive("permissions");},[permissionsLoading,workerPermissions]);
  const current=items.find(x=>x.id===active)?.label||"Dashboard";
  const select=(id:WorkspaceTab)=>{setActive(id);setSidebarOpen(false);};
  return <div className="min-h-screen bg-[#F7F6F3] flex text-[#292929] selection:bg-[#FFE2DE]">
