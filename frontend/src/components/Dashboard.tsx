@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Activity, ArrowDownRight, ArrowUpRight, BriefcaseBusiness, RefreshCw, Wallet, LayoutDashboard, FolderKanban, ReceiptText, Users, Settings, LogOut, Menu, X, ShieldCheck, Bell, Search, ChevronDown } from "lucide-react";
 import { getDashboardOverview, getStoredUser, type DashboardOverview } from "../services/api";
 import Accounts from "./Accounts";
+import Transactions from "./Transactions";
 import Billing from "./Billing";
 import Projects from "./Projects";
 import UserManagement from "./UserManagement";
@@ -47,7 +48,7 @@ function DashboardOverviewPage({onNavigate}:{onNavigate:(tab:WorkspaceTab)=>void
 }
 function formatDate(value:string){const parts=value.slice(0,10).split("-");return parts.length===3?parts[2]+"-"+parts[1]+"-"+parts[0]:value;}
 
-type WorkspaceTab = "dashboard" | "projects" | "accounts" | "billing" | "users" | "permissions" | "settings";
+type WorkspaceTab = "dashboard" | "projects" | "accounts" | "transactions" | "billing" | "users" | "permissions" | "settings";
 
 function SidebarBrand(){return <div className="flex items-center gap-3"><img src="/designreify-mark.png" alt="DesignReify Logo" className="w-10 h-10 rounded-full object-cover shrink-0"/><div className="text-[23px] tracking-tight font-medium whitespace-nowrap"><span className="text-[#F77F73]"><b>Design</b></span><span className="text-white"><b>Reify</b></span></div></div>;}
 export default function Dashboard({onLogout}:{onLogout:()=>void}){
@@ -59,6 +60,7 @@ export default function Dashboard({onLogout}:{onLogout:()=>void}){
   {id:"dashboard" as const,label:"Dashboard",icon:LayoutDashboard},
   {id:"projects" as const,label:"Projects",icon:FolderKanban},
   {id:"accounts" as const,label:"Accounts",icon:Wallet},
+  {id:"transactions" as const,label:"Transactions",icon:ArrowUpRight},
   {id:"billing" as const,label:"Billing",icon:ReceiptText},
   ...(isAdmin?[{id:"users" as const,label:"User Management",icon:Users}]:[{id:"permissions" as const,label:"My Permissions",icon:ShieldCheck}]),
  ];
@@ -77,7 +79,7 @@ export default function Dashboard({onLogout}:{onLogout:()=>void}){
   <main className="ml-0 min-w-0 flex-1 lg:ml-[260px]">
    <header className="h-[76px] bg-white border-b border-[#ECEAE7] flex items-center justify-between px-5 md:px-7 lg:px-8 sticky top-0 z-30"><div className="flex items-center gap-4"><button onClick={()=>setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg hover:bg-[#F7F6F3]"><Menu size={22}/></button><div><p className="text-xs text-[#999999]">Workspace</p><h2 className="text-lg font-semibold">{current}</h2></div></div><div className="flex items-center gap-3 md:gap-5"><div className="hidden md:flex items-center gap-2 bg-[#F7F6F3] px-4 py-2.5 rounded-xl w-[230px]"><Search size={17} className="text-[#999999]"/><input placeholder="Search anything..." className="bg-transparent outline-none text-sm w-full"/></div><button className="relative p-2.5 rounded-xl hover:bg-[#F7F6F3]"><Bell size={20} className="text-[#777777]"/><span className="absolute top-2 right-2 w-2 h-2 bg-[#F77F73] rounded-full border-2 border-white"/></button><div className="h-9 w-px bg-[#EAE8E5] hidden sm:block"/><div className="flex items-center gap-3"><img src="/designreify-mark.png" alt="DesignReify Logo" className="w-10 h-10 rounded-full object-cover"/><div className="hidden sm:block"><p className="text-sm font-semibold text-[#292929]">{displayHolderName(user?.full_name||"DesignReify User")}</p><p className="text-[11px] text-[#999999]">{isAdmin?"Proprietor":"Worker"}</p></div><ChevronDown size={15} className="text-[#999999] hidden sm:block"/></div></div></header>
    {active==="dashboard"&&<DashboardOverviewPage onNavigate={select}/>}
-   {active==="projects"&&<Projects/>}{active==="accounts"&&<Accounts/>}{active==="billing"&&<Billing/>}
+   {active==="projects"&&<Projects/>}{active==="accounts"&&<Accounts/>}{active==="transactions"&&<Transactions/>}{active==="billing"&&<Billing/>}
    {active==="users"&&isAdmin&&<UserManagement/>}{active==="permissions"&&!isAdmin&&<WorkerPermissions/>}
    {active==="settings"&&<section className="mx-auto max-w-4xl space-y-5 p-5 md:p-8"><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-[#B47A68]">Workspace preferences</p><h1 className="mt-2 text-3xl font-semibold">Settings</h1><p className="mt-1 text-sm text-[#89867E]">Account and session controls.</p></div><div className="rounded-2xl border border-[#ECE8E1] bg-white p-6"><h2 className="font-semibold">Signed-in account</h2><p className="mt-2 text-sm">{displayHolderName(user?.full_name||"Workspace user")}</p><p className="mt-1 text-xs text-[#A09B91]">{user?.role||""}</p></div><div className="rounded-2xl border border-[#F0DAD6] bg-white p-6"><h2 className="font-semibold">Sign out</h2><p className="mt-1 text-sm text-[#89867E]">End your current DesignReify session on this device.</p><button onClick={onLogout} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#B85D52] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A94F45]"><LogOut size={16}/>Log out</button></div></section>}
   </main>
