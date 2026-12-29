@@ -19,7 +19,7 @@ function DashboardOverviewPage({onNavigate}:{onNavigate:(tab:WorkspaceTab)=>void
  const active=projects.filter(p=>!["Completed","Cancelled"].includes(p.status));
  const completed=projects.filter(p=>p.status==="Completed").length;
  const upcoming=projects.filter(p=>p.status==="Planning"||p.status==="Quoted").length;
- const dateLabel=new Intl.DateTimeFormat("en-IN",{day:"2-digit",month:"short",year:"numeric"}).format(new Date());
+ const today=new Date();const dateLabel=[String(today.getDate()).padStart(2,"0"),String(today.getMonth()+1).padStart(2,"0"),String(today.getFullYear())].join("-");
  const greeting=new Date().getHours()<12?"Good morning":new Date().getHours()<17?"Good afternoon":"Good evening";
  const card=(title:string,value:number|string,note:string,icon:typeof Wallet,tone:string)=>({title,value,note,icon,tone});
  const cards=[
