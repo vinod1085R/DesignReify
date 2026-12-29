@@ -558,22 +558,6 @@ export default function Projects() {
                 </select>
               </div>
 
-              <div>
-                <label className="block text-sm mb-2 text-[#555555]">
-                  Project Description / Scope
-                </label>
-                <textarea
-                  rows={3}
-                  maxLength={10000}
-                  value={form.description ?? ""}
-                  onChange={(e) =>
-                    setForm({ ...form, description: e.target.value })
-                  }
-                  className={inputClass}
-                  placeholder="Describe the project requirements and scope..."
-                />
-              </div>
-
               <div className="flex justify-end gap-3 pt-3">
                 <button
                   type="button"
