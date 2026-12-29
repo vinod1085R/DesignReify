@@ -177,7 +177,7 @@ export default function WorkerPermissions() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
-        <section className="rounded-2xl border border-[#E9E8E5] bg-white p-6">
+        <section className="rounded-2xl border border-[#E8E4DC] bg-white p-6 shadow-[0_3px_16px_rgba(35,30,20,0.035)]">
           <div className="mb-5 flex items-center gap-2">
             <LockKeyhole className="text-[#F77F73]" size={20} />
             <h2 className="text-lg font-semibold text-[#292929]">
@@ -192,7 +192,7 @@ export default function WorkerPermissions() {
           <select
             value={selectedPermission}
             onChange={(e) => setSelectedPermission(e.target.value)}
-            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#F77F73]"
+            className="w-full rounded-xl border border-[#E8E4DC] bg-white px-4 py-3 text-sm outline-none focus:border-[#F0786D] focus:ring-4 focus:ring-[#F0786D]/10"
           >
             <option value="">Choose a permission</option>
 
@@ -217,7 +217,7 @@ export default function WorkerPermissions() {
             rows={5}
             maxLength={1000}
             placeholder="Explain why you need this permission..."
-            className="w-full resize-none rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#F77F73]"
+            className="w-full resize-none rounded-xl border border-[#E8E4DC] px-4 py-3 text-sm outline-none focus:border-[#F0786D] focus:ring-4 focus:ring-[#F0786D]/10"
           />
 
           <div className="mt-1 text-right text-xs text-gray-400">
@@ -234,7 +234,7 @@ export default function WorkerPermissions() {
           </button>
         </section>
 
-        <section className="rounded-2xl border border-[#E9E8E5] bg-white p-6">
+        <section className="rounded-2xl border border-[#E8E4DC] bg-white p-6 shadow-[0_3px_16px_rgba(35,30,20,0.035)]">
           <div className="mb-5 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-semibold text-[#292929]">
