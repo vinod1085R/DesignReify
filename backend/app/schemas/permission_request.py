@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 class PermissionRequestCreate(BaseModel):
     permission_key: str = Field(min_length=3, max_length=100)
-    reason: str = Field(min_length=10, max_length=1000)
+    reason: str = Field(default="", max_length=1000)
 
     @field_validator("permission_key", "reason")
     @classmethod
