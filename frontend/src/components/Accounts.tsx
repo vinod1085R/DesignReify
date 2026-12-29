@@ -3,7 +3,7 @@ import { Plus, RefreshCw, Pencil, Trash2, Search, Building2, Wallet } from "luci
 import { createAccountHolder, createTransaction, deleteTransaction, getAccountHolders, getProjects, getTransactions, updateTransaction, type AccountHolderRecord, type ProjectRecord, type TransactionRecord } from "../services/api";
 
 const money=(v:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(v||0);
-const displayHolderName=(value:string)=>value.replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,"").replace(/[|·—–(\-]\s*$/,"").replace(/[)<>]\s*$/,"").trim()||value;
+const displayHolderName=(value:string)=>value.replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,"").replace(/[)<>]\s*$/,"").replace(/[|·—–(\-]\s*$/,"").trim()||value;
 const formatDate=(value:string)=>{const parts=value.slice(0,10).split("-");return parts.length===3?parts[2]+"-"+parts[1]+"-"+parts[0]:value;};
 const input="w-full rounded-xl border border-[#E9E8E5] bg-white p-3 text-sm outline-none focus:border-[#F77F73]";
 const modes=[{value:"cash",label:"Cash"},{value:"bank_transfer",label:"Bank Transfer"},{value:"neft",label:"NEFT"},{value:"upi",label:"UPI"}] as const;
