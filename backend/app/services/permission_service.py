@@ -59,7 +59,7 @@ def get_user_permissions(db: Session, user: User) -> dict[str, bool]:
     for key in ALL_PERMISSIONS:
         module_key = PERMISSION_TO_MODULE.get(key, key)
         result[key] = key not in WORKER_RESTRICTED_PERMISSIONS and (
-            module_key in enabled or key in enabled or key == "dashboard.view"
+            module_key in enabled or key in enabled or key == "dashboard.view" or (key == "accounts.view" and "transactions.access" in enabled)
         )
     return result
 
