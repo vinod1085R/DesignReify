@@ -55,15 +55,12 @@ export default function ProprietorPermissionRequests() {
         };
       }));
       setWorkers(records);
-      if (expandedId && !records.some(record => record.user.id === expandedId)) {
-        setExpandedId(null);
-      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load worker access details.");
     } finally {
       setLoading(false);
     }
-  }, [expandedId]);
+  }, []);
 
   useEffect(() => { void load(); }, [load]);
 
