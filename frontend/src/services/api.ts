@@ -471,7 +471,7 @@ export async function deleteProject(id: string): Promise<void> {
 }
 
 export interface AccountHolderRecord { id: string; name: string; notes: string | null; is_active: boolean; created_at: string; }
-export interface TransactionRecord { id: string; project_id: string | null; account_holder_id: string | null; transaction_type: "income" | "expense"; category: string; amount: string; transaction_date: string; description: string | null; reference: string | null; }
+export interface TransactionRecord { id: string; project_id: string | null; account_holder_id: string | null; transaction_type: "income" | "expense"; category: string; amount: string; transaction_date: string; payment_mode: "cash" | "online"; payment_method: "cash" | "bank_transfer" | "upi" | "neft"; description: string | null; reference: string | null; created_at?: string; }
 export interface AccountingSummary { total_income: number; total_expense: number; net_balance: number; }
 export type TransactionPayload = Omit<TransactionRecord, "id">;
 export const getAccountHolders = () => authenticatedRequest<AccountHolderRecord[]>("/api/account-holders");
