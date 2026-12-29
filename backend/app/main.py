@@ -11,8 +11,21 @@ from app.api.billing import router as billing_router
 from app.api.dashboard import router as dashboard_router
 
 app = FastAPI(title="DesignReify API", description="Business Management Suite for DesignReify", version="1.0.0")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_credentials=True,
-                   allow_methods=["*"], allow_headers=["*"])
+
+# Allow Vite's local development ports, including its automatic fallback
+# when the default port 5173 is already occupied.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(auth_router)
 app.include_router(permissions_router)
@@ -24,9 +37,11 @@ app.include_router(accounting_router)
 app.include_router(billing_router)
 app.include_router(dashboard_router)
 
+
 @app.get("/")
 def home():
     return {"success": True, "message": "Welcome to DesignReify API", "application": "DesignReify Business Management Suite"}
+
 
 @app.get("/health")
 def health_check():
