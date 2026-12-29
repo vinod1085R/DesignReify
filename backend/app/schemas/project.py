@@ -23,6 +23,7 @@ class ProjectCreate(BaseModel):
     status: ProjectStatus = "Planning"
     progress: int = Field(default=0, ge=0, le=100)
     description: str | None = Field(default=None, max_length=10000)
+    manager_ids: list[uuid.UUID] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def validate_dates(self):
@@ -45,6 +46,7 @@ class ProjectUpdate(BaseModel):
     status: ProjectStatus | None = None
     progress: int | None = Field(default=None, ge=0, le=100)
     description: str | None = Field(default=None, max_length=10000)
+    manager_ids: list[uuid.UUID] | None = None
 
     @model_validator(mode="after")
     def validate_dates(self):
@@ -75,3 +77,4 @@ class ProjectResponse(BaseModel):
     total_expenditure: Decimal = Decimal('0.00')
     pending_from_client: Decimal = Decimal('0.00')
     project_cash_balance: Decimal = Decimal('0.00')
+    manager_ids: list[uuid.UUID] = Field(default_factory=list)
