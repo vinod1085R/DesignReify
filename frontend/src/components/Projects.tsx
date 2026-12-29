@@ -578,33 +578,3 @@ export default function Projects() {
     </div>
   );
 }
-              <div className="flex justify-end gap-3 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setShowForm(false)}
-                  className="px-5 py-3 rounded-xl border border-[#E9E8E5] text-sm"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="px-6 py-3 rounded-xl bg-[#F77F73] hover:bg-[#eb7166] text-white text-sm disabled:opacity-50"
-                >
-                  {saving
-                    ? "Saving..."
-                    : editingId
-                      ? "Update Project"
-                      : "Create Project"}
-                </button>
-              </div>
-
-            </form>
-          </div>
-        </div>
-      )}
-
-    </div>
-  );
-}
