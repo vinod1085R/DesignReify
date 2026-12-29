@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Activity, ArrowDownRight, ArrowUpRight, ArrowLeftRight, BriefcaseBusiness, RefreshCw, Wallet, LayoutDashboard, FolderKanban, ReceiptText, Users, Settings, LogOut, Menu, X, ShieldCheck, Bell, Search, ChevronDown } from "lucide-react";
+import { Activity, ArrowDownRight, ArrowUpRight, ArrowLeftRight, Plus, BriefcaseBusiness, RefreshCw, Wallet, LayoutDashboard, FolderKanban, ReceiptText, Users, Settings, LogOut, Menu, X, ShieldCheck, Bell, Search, ChevronDown } from "lucide-react";
 import { getDashboardOverview, getStoredUser, type DashboardOverview } from "../services/api";
 import Accounts from "./Accounts";
 import Transactions from "./Transactions";
