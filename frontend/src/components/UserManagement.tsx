@@ -198,7 +198,7 @@ export default function UserManagement() {
 
       {/* USER TABLE */}
 
-      <section className="bg-white border border-[#ECEAE7] rounded-2xl overflow-hidden">
+      <section className="bg-white border border-[#E8E4DC] rounded-2xl bg-white shadow-[0_3px_16px_rgba(35,30,20,0.035)] overflow-hidden">
         <div className="p-5 md:p-6 border-b border-[#EEEEEE] flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h2 className="font-semibold text-base">
@@ -221,7 +221,7 @@ export default function UserManagement() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search users..."
-              className="w-full border border-[#EAE8E5] rounded-xl pl-10 pr-4 py-3 text-sm outline-none focus:border-[#F77F73]"
+              className="w-full border border-[#EAE8E5] rounded-xl pl-10 pr-4 py-3 text-sm outline-none focus:border-[#F0786D] focus:ring-4 focus:ring-[#F0786D]/10"
             />
           </div>
         </div>
@@ -252,7 +252,7 @@ export default function UserManagement() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[850px] text-left">
-              <thead className="bg-[#FAFAF9]">
+              <thead className="bg-[#F9F8F5]">
                 <tr className="text-[10px] tracking-wider text-[#999999]">
                   <th className="px-6 py-4 font-semibold">
                     USER
@@ -280,7 +280,7 @@ export default function UserManagement() {
                 {filteredUsers.map((user) => (
                   <tr
                     key={user.id}
-                    className="border-t border-[#F0F0F0] hover:bg-[#FAFAFA]"
+                    className="border-t border-[#F0F0F0] hover:bg-[#FFF8F6]"
                   >
                     <td className="px-6 py-5">
                       <p className="text-sm font-semibold">
@@ -391,7 +391,7 @@ function SummaryCard({
   icon: React.ElementType;
 }) {
   return (
-    <div className="bg-white border border-[#ECEAE7] rounded-2xl p-5">
+    <div className="bg-white border border-[#E8E4DC] rounded-2xl shadow-[0_3px_16px_rgba(35,30,20,0.035)] p-5">
       <div className="flex items-center justify-between mb-4">
         <p className="text-xs text-[#888888] font-medium">
           {title}
@@ -491,7 +491,7 @@ await loadRequests();
   }
 
   return (
-    <section className="bg-white border border-[#ECEAE7] rounded-2xl overflow-hidden mb-7">
+    <section className="bg-white border border-[#E8E4DC] rounded-2xl bg-white shadow-[0_3px_16px_rgba(35,30,20,0.035)] overflow-hidden mb-7">
 
       {/* REQUESTS HEADER */}
 
@@ -519,7 +519,7 @@ await loadRequests();
           <button
             onClick={() => setExpanded((previous) => !previous)}
             aria-expanded={expanded}
-            className="flex items-center justify-center gap-2 border border-[#EAE8E5] px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-[#FAFAF9] transition"
+            className="flex items-center justify-center gap-2 border border-[#EAE8E5] px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-[#F9F8F5] transition"
           >
             {expanded ? (
               <>
@@ -645,7 +645,7 @@ await loadRequests();
                     </div>
 
                     {request.reason && (
-                      <div className="mt-3 bg-[#FAFAF9] rounded-xl p-3">
+                      <div className="mt-3 bg-[#F9F8F5] rounded-xl p-3">
                         <p className="text-[10px] font-semibold text-[#999999] mb-1">
                           APPLICATION REASON
                         </p>
