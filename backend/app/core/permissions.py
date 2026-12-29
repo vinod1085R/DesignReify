@@ -13,6 +13,7 @@ PERMISSION_GROUPS = {
         "accounts.correct": "Correct financial transactions", "accounts.delete": "Delete financial records",
     }},
     "billing": {"label": "Billing", "permissions": {
+        "billing.access": "Billing module access",
         "billing.view": "View bills", "billing.create": "Create bills",
         "billing.edit": "Edit bills", "billing.delete": "Delete bills",
     }},
@@ -27,4 +28,4 @@ ALL_PERMISSIONS = {
     for group in PERMISSION_GROUPS.values()
     for permission_key, permission_label in group["permissions"].items()
 }
-WORKER_REQUESTABLE_PERMISSIONS = {"projects.access", "accounts.access", "transactions.access"}
+WORKER_REQUESTABLE_PERMISSIONS = {"projects.access", "accounts.access", "transactions.access", "billing.access"}
