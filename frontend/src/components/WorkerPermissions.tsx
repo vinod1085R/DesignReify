@@ -77,5 +77,25 @@ export default function WorkerPermissions() {
           </div>)}</div>}
       </section>
     </div>
+    <section className="rounded-2xl border border-[#E8E4DC] bg-white p-6">
+      <h2 className="text-lg font-semibold text-[#292929]">Other modules</h2>
+      <p className="mt-1 text-sm text-gray-500">These modules are listed for clarity and cannot be requested by worker accounts.</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+          <p className="text-sm font-semibold">Dashboard</p>
+          <p className="mt-1 text-xs leading-5 text-gray-600">Automatically available in view-only mode.</p>
+          <span className="mt-3 inline-flex rounded-full bg-blue-100 px-2.5 py-1 text-[10px] font-semibold text-blue-700">AUTOMATIC · VIEW ONLY</span>
+        </div>
+        {[
+          { label: "Billing", detail: "Only proprietors can access billing documents." },
+          { label: "User Management", detail: "Only proprietors can manage users and permissions." },
+          { label: "Security & Audit", detail: "Only proprietors can view security and audit history." },
+        ].map(item => <div key={item.label} className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+          <p className="text-sm font-semibold text-gray-700">{item.label}</p>
+          <p className="mt-1 text-xs leading-5 text-gray-500">{item.detail}</p>
+          <span className="mt-3 inline-flex rounded-full bg-gray-200 px-2.5 py-1 text-[10px] font-semibold text-gray-600">PROPRIETOR ONLY</span>
+        </div>)}
+      </div>
+    </section>
   </div>;
 }
