@@ -1301,8 +1301,7 @@ const visibleNavigation = navigation;
   )}
 {activeTab === "Projects" && <Projects />}
 {activeTab === "Accounts" && <Accounts />}
-{activeTab === "Dashboard" && <Dashboard />}
-{activeTab === "Reports" && <Reports />}
+{activeTab === "Dashboard" && <Dashboard onLogout={handleLogout} />}
 {activeTab === "Billing" && <Billing />}
 
 <div
