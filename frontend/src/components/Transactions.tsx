@@ -77,10 +77,48 @@ export default function Transactions(){
   }catch(e){setError(e instanceof Error?e.message:"Unable to save transaction.");}
  }
  async function edit(t:TransactionRecord){
-  const next=window.prompt("Edit amount (₹)",String(t.amount));if(next===null)return;
-  const value=Number(next);if(!Number.isFinite(value)||value<=0){setError("Enter a valid amount.");return;}
-  try{await updateTransaction(t.id,{amount:String(value)});await load();}
-  catch(e){setError(e instanceof Error?e.message:"Unable to edit. Check edit permission.");}
+  setError("");
+  setEditing(t);
+  setEditDate(t.transaction_date.slice(0,10));
+  setEditHolder(t.account_holder_id||"");
+  setEditProject(t.project_id||"");
+  setEditAmount(String(t.amount));
+  setEditMode((t.payment_method||"bank_transfer") as Mode);
+  setEditPurpose(t.transaction_type==="expense"?expensePurpose(t.description,t.category):t.category);
+  setEditCounterparty(t.transaction_type==="expense"?expenseReceivedBy(t.description):"");
+  setEditNotes(t.transaction_type==="expense"?(t.description?.match(/Notes:\\s*([\\s\\S]*)$/i)?.[1]||""):(t.description||""));
+ }
+ async function saveEdit(e:FormEvent){
+  e.preventDefault();
+  if(!editing)return;
+  const value=Number(editAmount);
+  if(!editHolder||!editDate||!Number.isFinite(value)||value<=0||(editing.transaction_type==="expense"&&(!editPurpose.trim()||!editCounterparty.trim()))){
+   setError("Complete all required fields and enter a valid amount.");
+   return;
+  }
+  const description=editing.transaction_type==="expense"
+   ?"Paid to: "+editCounterparty.trim()+" | Purpose: "+editPurpose.trim()+(editNotes.trim()?" | Notes: "+editNotes.trim():"")
+   :(editNotes.trim()||null);
+  try{
+   setBusy(true);
+   setError("");
+   await updateTransaction(editing.id,{
+    amount:String(value),
+    transaction_date:editDate,
+    account_holder_id:editHolder,
+    project_id:editProject||null,
+    payment_mode:editMode==="cash"?"cash":"online",
+    payment_method:editMode,
+    category:editing.transaction_type==="income"?(editPurpose.trim()||"Project receipt"):editPurpose.trim(),
+    description
+   });
+   setEditing(null);
+   await load();
+  }catch(e){
+   setError(e instanceof Error?e.message:"Unable to edit. Check edit permission.");
+  }finally{
+   setBusy(false);
+  }
  }
  async function remove(t:TransactionRecord){
   if(!window.confirm("Delete "+t.transaction_type+" of "+money(Number(t.amount))+"? This cannot be undone."))return;
