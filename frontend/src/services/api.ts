@@ -470,7 +470,20 @@ export type TransactionPayload = Omit<TransactionRecord, "id">;
 export const getAccountHolders = () => authenticatedRequest<AccountHolderRecord[]>("/api/account-holders");
 export const createAccountHolder = (name: string) => authenticatedRequest<AccountHolderRecord>("/api/account-holders", { method: "POST", body: JSON.stringify({ name }) });
 export const updateAccountHolder = (id: string, data: Partial<Pick<AccountHolderRecord, "name" | "is_active" | "notes">>) => authenticatedRequest<AccountHolderRecord>(`/api/account-holders/${id}`, { method: "PATCH", body: JSON.stringify(data) });
-export const getTransactions = (filters: { project_id?: string; account_holder_id?: string; transaction_type?: string; start_date?: string; end_date?: string } = {}) => { const q = new URLSearchParams({ limit: "2000" }); Object.entries(filters).forEach(([k,v]) => { if(v) q.set(k,v); }); return authenticatedRequest<TransactionRecord[]>(`/api/transactions?${q.toString()}`); };
+export const getTransactions = async (filters: { project_id?: string; account_holder_id?: string; transaction_type?: string; start_date?: string; end_date?: string } = {}): Promise<TransactionRecord[]> => {
+  const pageSize = 2000;
+  const all: TransactionRecord[] = [];
+  let skip = 0;
+  while (true) {
+    const q = new URLSearchParams({ limit: String(pageSize), skip: String(skip) });
+    Object.entries(filters).forEach(([key, value]) => { if (value) q.set(key, value); });
+    const page = await authenticatedRequest<TransactionRecord[]>(`/api/transactions?${q.toString()}`);
+    all.push(...page);
+    if (page.length < pageSize) break;
+    skip += pageSize;
+  }
+  return all;
+};
 export const createTransaction = (data: Omit<TransactionPayload, "id">) => authenticatedRequest<TransactionRecord>("/api/transactions", { method: "POST", body: JSON.stringify(data) });
 export const updateTransaction = (id: string, data: Partial<Omit<TransactionPayload, "id">>) => authenticatedRequest<TransactionRecord>(`/api/transactions/${id}`, { method: "PATCH", body: JSON.stringify(data) });
 export const deleteTransaction = (id: string) => authenticatedRequest<void>(`/api/transactions/${id}`, { method: "DELETE" });
