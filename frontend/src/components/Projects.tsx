@@ -76,6 +76,8 @@ const statusStyles: Record<ProjectStatus, string> = {
   Cancelled: "bg-red-50 text-red-600",
 };
 
+function formatDate(value:string){const parts=value.slice(0,10).split("-");return parts.length===3?parts[2]+"-"+parts[1]+"-"+parts[0]:value;}
+
 function formatCurrency(value: string | number) {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -409,110 +411,30 @@ export default function Projects() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left">
-
+            <table className="w-full min-w-[900px] text-left">
               <thead className="bg-[#F7F6F3] text-xs text-[#888888]">
-                <tr>
-                  <th className="px-5 py-4 font-medium">PROJECT</th>
-                  <th className="px-5 py-4 font-medium">CLIENT</th>
-                  <th className="px-5 py-4 font-medium">CONTRACT</th>
-                  <th className="px-5 py-4 font-medium">RECEIVED</th>
-                  <th className="px-5 py-4 font-medium">SPENT</th>
-                  <th className="px-5 py-4 font-medium">PENDING</th>
-                  <th className="px-5 py-4 font-medium">TIMELINE</th>
-                  <th className="px-5 py-4 font-medium">STATUS</th>
-                  <th className="px-5 py-4 font-medium">PROGRESS</th>
-                  <th className="px-5 py-4 font-medium text-right">ACTIONS</th>
-                </tr>
+                <tr>{["PROJECT","CLIENT NAME","CONTRACT","RECEIVED","SPENT","BALANCE","ACTIONS"].map(label=><th key={label} className="px-5 py-4 font-medium">{label}</th>)}</tr>
               </thead>
-
               <tbody>
-                {projects.map((project) => (
-                  <tr
-                    key={project.id}
-                    className="border-t border-[#F0EFEC] hover:bg-[#FAF9F7]"
-                  >
-                    <td className="px-5 py-4">
-                      <p className="font-medium text-sm text-[#292929]">
-                        {project.name}
-                      </p>
-                      <p className="text-xs text-[#999999] mt-1">
-                        {project.project_type}
-                      </p>
-                      {project.location && (
-                        <p className="text-xs text-[#999999] mt-1 flex items-center gap-1">
-                          <MapPin size={12} />
-                          {project.location}
-                        </p>
-                      )}
-                    </td>
-
-                    <td className="px-5 py-4 text-sm text-[#666666]">
-                      {project.client_name || "—"}
-                    </td>
-
-                    <td className="px-5 py-4 text-sm font-medium text-[#292929]">
-                      {formatCurrency(project.budget)}
-                    </td>
-
-                    <td className="px-5 py-4 text-xs text-[#666666]">
-                      <div className="flex items-center gap-1">
-                        <CalendarDays size={13} />
-                        {project.start_date || "Not set"}
-                      </div>
-                      <p className="mt-1 text-[#999999]">
-                        Due: {project.deadline || "Not set"}
-                      </p>
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <span className={`px-3 py-1 rounded-full text-xs ${statusStyles[project.status]}`}>
-                        {project.status}
-                      </span>
-                    </td>
-
-                    <td className="px-5 py-4 min-w-[130px]">
-                      <p className="text-xs text-[#666666] mb-2">
-                        {project.progress}%
-                      </p>
-                      <div className="w-full h-2 bg-[#F0EFEC] rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-[#F77F73] rounded-full"
-                          style={{ width: `${project.progress}%` }}
-                        />
-                      </div>
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <div className="flex justify-end gap-3">
-                        <button
-                          onClick={() => void openDetails(project)}
-                          className="text-[#777777] hover:text-[#F77F73]"
-                          title="View financial details"
-                        >
-                          <Eye size={17} />
-                        </button>
-                        <button
-                          onClick={() => openEditForm(project)}
-                          className="text-[#777777] hover:text-[#F77F73]"
-                          title="Edit project"
-                        >
-                          <Pencil size={17} />
-                        </button>
-
-                        <button
-                          onClick={() => void handleDelete(project)}
-                          className="text-[#999999] hover:text-red-500"
-                          title="Delete project"
-                        >
-                          <Trash2 size={17} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {projects.map(project=>{
+                  const received=Number(project.total_received??0);
+                  const spent=Number(project.total_expenditure??0);
+                  const balance=Number(project.pending_from_client??Math.max(0,Number(project.budget)-received));
+                  return <tr key={project.id} className="border-t border-[#F0EFEC] hover:bg-[#FAF9F7]">
+                    <td className="px-5 py-4"><p className="text-sm font-semibold text-[#292929]">{project.name}</p><p className="mt-1 text-xs text-[#999999]">{project.project_type} · {project.status}</p></td>
+                    <td className="px-5 py-4 text-sm text-[#666666]">{project.client_name||"—"}</td>
+                    <td className="px-5 py-4 text-sm font-medium">{formatCurrency(project.budget)}</td>
+                    <td className="px-5 py-4 text-sm text-emerald-700">{formatCurrency(received)}</td>
+                    <td className="px-5 py-4 text-sm text-rose-600">{formatCurrency(spent)}</td>
+                    <td className="px-5 py-4 text-sm font-semibold">{formatCurrency(balance)}</td>
+                    <td className="px-5 py-4"><div className="flex justify-end gap-3">
+                      <button onClick={()=>void openDetails(project)} className="text-[#777777] hover:text-[#F77F73]" title="View project details"><Eye size={17}/></button>
+                      <button onClick={()=>openEditForm(project)} className="text-[#777777] hover:text-[#F77F73]" title="Edit project"><Pencil size={17}/></button>
+                      <button onClick={()=>void handleDelete(project)} className="text-[#999999] hover:text-red-500" title="Delete project"><Trash2 size={17}/></button>
+                    </div></td>
+                  </tr>;
+                })}
               </tbody>
-
             </table>
           </div>
         )}
@@ -523,7 +445,7 @@ export default function Projects() {
           <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-xl p-6">
             <div className="flex items-start justify-between mb-5"><div><h2 className="text-xl font-semibold">{detailProject.name}</h2><p className="text-sm text-[#999] mt-1">{detailProject.client_name || "No client"} · Project financial details</p></div><button onClick={()=>setDetailProject(null)}><X size={20}/></button></div>
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">{[["Contract",detailProject.budget],["Received",detailProject.total_received??0],["Expenditure",detailProject.total_expenditure??0],["Pending",detailProject.pending_from_client??detailProject.budget],["Project Cash",detailProject.project_cash_balance??0]].map(([label,value])=><div key={String(label)} className="rounded-xl bg-[#F7F6F3] p-4"><p className="text-xs text-[#888]">{label}</p><p className="mt-1 font-semibold">{formatCurrency(value as string|number)}</p></div>)}</div>
-            <h3 className="font-semibold mb-3">Payment & expense history</h3><div className="overflow-x-auto mb-6"><table className="w-full text-sm text-left"><thead className="bg-[#F7F6F3] text-xs"><tr>{["Date","Type","Category","Amount","Account Holder"].map(x=><th className="p-3" key={x}>{x}</th>)}</tr></thead><tbody>{detailTransactions.map(t=><tr key={t.id} className="border-t"><td className="p-3">{t.transaction_date}</td><td className="p-3 capitalize">{t.transaction_type}</td><td className="p-3">{t.category}</td><td className="p-3">{formatCurrency(t.amount)}</td><td className="p-3">{detailHolders.find((holder) => holder.id === t.account_holder_id)?.name || "—"}</td></tr>)}{!detailTransactions.length&&<tr><td colSpan={5} className="p-5 text-center text-[#999]">No linked financial entries.</td></tr>}</tbody></table></div>
+            <h3 className="font-semibold mb-3">Payment & expense history</h3><div className="overflow-x-auto mb-6"><table className="w-full text-sm text-left"><thead className="bg-[#F7F6F3] text-xs"><tr>{["Date","Type","Category","Amount","Account Holder"].map(x=><th className="p-3" key={x}>{x}</th>)}</tr></thead><tbody>{detailTransactions.map(t=><tr key={t.id} className="border-t"><td className="p-3">{formatDate(t.transaction_date)}</td><td className="p-3 capitalize">{t.transaction_type}</td><td className="p-3">{t.category}</td><td className="p-3">{formatCurrency(t.amount)}</td><td className="p-3">{detailHolders.find((holder) => holder.id === t.account_holder_id)?.name || "—"}</td></tr>)}{!detailTransactions.length&&<tr><td colSpan={5} className="p-5 text-center text-[#999]">No linked financial entries.</td></tr>}</tbody></table></div>
             <h3 className="font-semibold mb-3">Related billing documents</h3><div className="space-y-2">{detailInvoices.map(d=><div key={d.id} className="flex justify-between rounded-xl border p-3 text-sm"><span>{d.document_number} · {d.document_type.replaceAll("_"," ")}</span><span className="font-medium">{formatCurrency(d.total_amount)}</span></div>)}{!detailInvoices.length&&<p className="text-sm text-[#999]">No related invoices or quotations.</p>}</div>
           </div>
         </div>
@@ -605,24 +527,7 @@ export default function Projects() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <input value={form.client_phone ?? ""} onChange={(e) => setForm({ ...form, client_phone: e.target.value })} className={inputClass} placeholder="Client phone" />
-                <input type="email" value={form.client_email ?? ""} onChange={(e) => setForm({ ...form, client_email: e.target.value })} className={inputClass} placeholder="Client email" />
-              </div>
-              <textarea rows={2} value={form.client_address ?? ""} onChange={(e) => setForm({ ...form, client_address: e.target.value })} className={inputClass} placeholder="Client address (optional)" />
-
-              <div>
-                <label className="block text-sm mb-2 text-[#555555]">
-                  Site Location
-                </label>
-                <textarea
-                  rows={2}
-                  maxLength={3000}
-                  value={form.location ?? ""}
-                  onChange={(e) =>
-                    setForm({ ...form, location: e.target.value })
-                  }
-                  className={inputClass}
-                  placeholder="Project site address"
-                />
+                <textarea rows={2} value={form.client_address ?? ""} onChange={(e) => setForm({ ...form, client_address: e.target.value })} className={inputClass} placeholder="Client address (optional)" />
               </div>
 
               <div>
@@ -646,79 +551,11 @@ export default function Projects() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-                <div>
-                  <label className="block text-sm mb-2 text-[#555555]">
-                    Start Date
-                  </label>
-                  <input
-                    type="date"
-                    value={form.start_date ?? ""}
-                    onChange={(e) =>
-                      setForm({ ...form, start_date: e.target.value || null })
-                    }
-                    className={inputClass}
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm mb-2 text-[#555555]">
-                    Deadline
-                  </label>
-                  <input
-                    type="date"
-                    value={form.deadline ?? ""}
-                    onChange={(e) =>
-                      setForm({ ...form, deadline: e.target.value || null })
-                    }
-                    className={inputClass}
-                  />
-                </div>
-
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-                <div>
-                  <label className="block text-sm mb-2 text-[#555555]">
-                    Project Status
-                  </label>
-                  <select
-                    value={form.status}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        status: e.target.value as ProjectStatus,
-                      })
-                    }
-                    className={inputClass}
-                  >
-                    {projectStatuses.map((status) => (
-                      <option key={status} value={status}>{status}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm mb-2 text-[#555555]">
-                    Progress ({form.progress}%)
-                  </label>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={form.progress}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        progress: Number(e.target.value),
-                      })
-                    }
-                    className="w-full mt-3 accent-[#F77F73]"
-                  />
-                </div>
-
+              <div>
+                <label className="block text-sm mb-2 text-[#555555]">Project Status</label>
+                <select value={form.status} onChange={(e)=>setForm({...form,status:e.target.value as ProjectStatus})} className={inputClass}>
+                  {projectStatuses.map((status)=><option key={status} value={status}>{status}</option>)}
+                </select>
               </div>
 
               <div>
@@ -737,6 +574,36 @@ export default function Projects() {
                 />
               </div>
 
+              <div className="flex justify-end gap-3 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setShowForm(false)}
+                  className="px-5 py-3 rounded-xl border border-[#E9E8E5] text-sm"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="px-6 py-3 rounded-xl bg-[#F77F73] hover:bg-[#eb7166] text-white text-sm disabled:opacity-50"
+                >
+                  {saving
+                    ? "Saving..."
+                    : editingId
+                      ? "Update Project"
+                      : "Create Project"}
+                </button>
+              </div>
+
+            </form>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}
               <div className="flex justify-end gap-3 pt-3">
                 <button
                   type="button"
