@@ -115,11 +115,11 @@ export default function UserManagement() {
   ).length;
 
   return (
-    <div className="max-w-[1500px] mx-auto">
+    <div className="mx-auto w-full max-w-[1600px] space-y-6 p-5 md:p-7 lg:p-8">
 
       {/* PAGE HEADER */}
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-7">
+      <div className="mb-1 flex flex-col gap-4 rounded-2xl border border-[#ECE8E1] bg-white p-5 shadow-[0_3px_16px_rgba(35,30,20,0.035)] sm:flex-row sm:items-center sm:justify-between md:p-6">
         <div>
           <p className="text-sm text-[#999999] mb-2">
             Administration
@@ -165,7 +165,7 @@ export default function UserManagement() {
 
       {/* SUMMARY CARDS */}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-7">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           title="Total Users"
           value={users.length}
@@ -391,7 +391,7 @@ function SummaryCard({
   icon: React.ElementType;
 }) {
   return (
-    <div className="bg-white border border-[#E8E4DC] rounded-2xl shadow-[0_3px_16px_rgba(35,30,20,0.035)] p-5">
+    <div className="rounded-2xl border border-[#E8E4DC] bg-white p-5 shadow-[0_3px_16px_rgba(35,30,20,0.035)] transition-shadow hover:shadow-[0_8px_24px_rgba(35,30,20,0.06)]">
       <div className="flex items-center justify-between mb-4">
         <p className="text-xs text-[#888888] font-medium">
           {title}
