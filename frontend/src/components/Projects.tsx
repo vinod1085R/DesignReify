@@ -7,8 +7,6 @@ import {
   FolderKanban,
   X,
   RefreshCw,
-  MapPin,
-  CalendarDays,
   IndianRupee,
   BriefcaseBusiness,
 } from "lucide-react";
