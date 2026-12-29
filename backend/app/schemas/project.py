@@ -12,44 +12,34 @@ ProjectStatus = Literal["Planning", "Quoted", "In Progress", "On Hold", "Complet
 class ProjectCreate(BaseModel):
     name: str = Field(min_length=2, max_length=180)
     project_type: ProjectType
-    location: str | None = Field(default=None, max_length=3000)
     client_name: str | None = Field(default=None, max_length=180)
     client_phone: str | None = Field(default=None, max_length=30)
-    client_email: str | None = Field(default=None, max_length=255)
     client_address: str | None = Field(default=None, max_length=3000)
     budget: Decimal = Field(default=Decimal("0.00"), ge=0, max_digits=14, decimal_places=2)
-    start_date: date | None = None
-    deadline: date | None = None
     status: ProjectStatus = "Planning"
-    progress: int = Field(default=0, ge=0, le=100)
-    description: str | None = Field(default=None, max_length=10000)
+    proprietor_ids: list[uuid.UUID] = Field(min_length=1)
 
     @model_validator(mode="after")
-    def validate_dates(self):
-        if self.start_date and self.deadline and self.deadline < self.start_date:
-            raise ValueError("Deadline cannot be before the start date.")
+    def unique_proprietors(self):
+        if len(set(self.proprietor_ids)) != len(self.proprietor_ids):
+            raise ValueError("A proprietor can only be selected once.")
         return self
 
 
 class ProjectUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=2, max_length=180)
     project_type: ProjectType | None = None
-    location: str | None = Field(default=None, max_length=3000)
     client_name: str | None = Field(default=None, max_length=180)
     client_phone: str | None = Field(default=None, max_length=30)
-    client_email: str | None = Field(default=None, max_length=255)
     client_address: str | None = Field(default=None, max_length=3000)
     budget: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=2)
-    start_date: date | None = None
-    deadline: date | None = None
     status: ProjectStatus | None = None
-    progress: int | None = Field(default=None, ge=0, le=100)
-    description: str | None = Field(default=None, max_length=10000)
+    proprietor_ids: list[uuid.UUID] | None = None
 
     @model_validator(mode="after")
-    def validate_dates(self):
-        if self.start_date and self.deadline and self.deadline < self.start_date:
-            raise ValueError("Deadline cannot be before the start date.")
+    def unique_proprietors(self):
+        if self.proprietor_ids is not None and len(set(self.proprietor_ids)) != len(self.proprietor_ids):
+            raise ValueError("A proprietor can only be selected once.")
         return self
 
 
@@ -58,20 +48,23 @@ class ProjectResponse(BaseModel):
     id: uuid.UUID
     name: str
     project_type: str
-    location: str | None
+    location: str | None = None
     client_name: str | None
     client_phone: str | None
-    client_email: str | None
+    client_email: str | None = None
     client_address: str | None
     budget: Decimal
-    start_date: date | None
-    deadline: date | None
+    start_date: date | None = None
+    deadline: date | None = None
     status: str
-    progress: int
-    description: str | None
+    progress: int = 0
+    description: str | None = None
     created_at: datetime
     updated_at: datetime
-    total_received: Decimal = Decimal('0.00')
-    total_expenditure: Decimal = Decimal('0.00')
-    pending_from_client: Decimal = Decimal('0.00')
-    project_cash_balance: Decimal = Decimal('0.00')
+    proprietor_ids: list[uuid.UUID] = []
+    proprietors: list[dict] = []
+    total_received: Decimal = Decimal("0.00")
+    total_expenditure: Decimal = Decimal("0.00")
+    pending_from_client: Decimal = Decimal("0.00")
+    project_cash_balance: Decimal = Decimal("0.00")
+    proprietor_financials: list[dict] = []

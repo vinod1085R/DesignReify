@@ -1,4 +1,4 @@
-import hashlib
+﻿import hashlib
 import logging
 import secrets
 
@@ -29,6 +29,7 @@ from app.schemas.registration import (
 )
 
 from app.services.email_service import send_verification_email
+from app.services.ledger_service import ensure_proprietor_ledger
 
 
 router = APIRouter(
@@ -144,6 +145,7 @@ def initial_setup(
 
         db.add(user)
         db.flush()
+        ensure_proprietor_ledger(db, user)
 
         # 7. Generate secure verification token.
         raw_token = secrets.token_urlsafe(32)
@@ -597,6 +599,8 @@ def review_registration(
 
             db.add(new_user)
             db.flush()
+            if assigned_role == UserRole.SUPER_ADMIN:
+                ensure_proprietor_ledger(db, new_user)
 
             # Record approval activity.
             audit = AuditLog(

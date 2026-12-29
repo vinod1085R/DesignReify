@@ -9,7 +9,6 @@ from app.api.project import router as projects_router
 from app.api.accounting import router as accounting_router
 from app.api.billing import router as billing_router
 from app.api.dashboard import router as dashboard_router
-from app.api.reports import router as reports_router
 
 app = FastAPI(title="DesignReify API", description="Business Management Suite for DesignReify", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_credentials=True,
@@ -24,7 +23,6 @@ app.include_router(projects_router)
 app.include_router(accounting_router)
 app.include_router(billing_router)
 app.include_router(dashboard_router)
-app.include_router(reports_router)
 
 @app.get("/")
 def home():

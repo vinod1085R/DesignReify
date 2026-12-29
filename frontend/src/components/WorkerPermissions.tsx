@@ -50,13 +50,6 @@ const AVAILABLE_PERMISSIONS = [
       { key: "billing.delete", label: "Delete Bills" },
     ],
   },
-  {
-    module: "Reports",
-    permissions: [
-      { key: "reports.view", label: "View Reports" },
-      { key: "reports.export", label: "Export Reports" },
-    ],
-  },
 
 ];
 
