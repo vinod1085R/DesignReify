@@ -244,7 +244,7 @@ def review_permission_request(
             detail="Permission requests are only available to workers.",
         )
 
-    if request.permission_key not in WORKER_REQUESTABLE_PERMISSIONS:
+    if request.permission_key not in ALL_PERMISSIONS:
         raise HTTPException(
             status_code=400,
             detail="The requested permission is no longer valid.",
