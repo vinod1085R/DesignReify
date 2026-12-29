@@ -66,15 +66,6 @@ const emptyForm: ProjectPayload = {
 const inputClass =
   "w-full border border-[#E9E8E5] rounded-xl p-3 text-sm outline-none focus:border-[#F77F73] bg-white";
 
-const statusStyles: Record<ProjectStatus, string> = {
-  Planning: "bg-blue-50 text-blue-600",
-  Quoted: "bg-purple-50 text-purple-600",
-  "In Progress": "bg-orange-50 text-orange-600",
-  "On Hold": "bg-yellow-50 text-yellow-700",
-  Completed: "bg-green-50 text-green-600",
-  Cancelled: "bg-red-50 text-red-600",
-};
-
 function formatDate(value:string){const parts=value.slice(0,10).split("-");return parts.length===3?parts[2]+"-"+parts[1]+"-"+parts[0]:value;}
 
 function formatCurrency(value: string | number) {
