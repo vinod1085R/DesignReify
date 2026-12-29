@@ -37,13 +37,6 @@ PERMISSION_GROUPS = {
         },
     },
 
-    "reports": {
-        "label": "Reports",
-        "permissions": {
-            "reports.view": "View reports",
-            "reports.export": "Export reports",
-        },
-    },
 
     "users": {
         "label": "User Management",
