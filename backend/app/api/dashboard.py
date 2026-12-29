@@ -23,9 +23,14 @@ def overview(db: Session = Depends(get_db), user: User = Depends(get_current_use
     holders = list(db.scalars(select(AccountHolder).order_by(AccountHolder.name)).all())
     holder_rows = []
     for holder in holders:
-        holder_income = db.scalar(select(func.coalesce(func.sum(FinancialTransaction.amount), 0)).where(FinancialTransaction.account_holder_id == holder.id, FinancialTransaction.transaction_type == "income")) or 0
-        holder_expense = db.scalar(select(func.coalesce(func.sum(FinancialTransaction.amount), 0)).where(FinancialTransaction.account_holder_id == holder.id, FinancialTransaction.transaction_type == "expense")) or 0
-        holder_rows.append({"id": str(holder.id), "name": holder.name, "total_income": holder_income, "total_expense": holder_expense, "net_balance": holder_income-holder_expense})
+        if holder.name.strip().casefold() == "company":
+            holder_income, holder_expense = income, expense
+            display_name = "Company · Consolidated"
+        else:
+            holder_income = db.scalar(select(func.coalesce(func.sum(FinancialTransaction.amount), 0)).where(FinancialTransaction.account_holder_id == holder.id, FinancialTransaction.transaction_type == "income")) or 0
+            holder_expense = db.scalar(select(func.coalesce(func.sum(FinancialTransaction.amount), 0)).where(FinancialTransaction.account_holder_id == holder.id, FinancialTransaction.transaction_type == "expense")) or 0
+            display_name = holder.name
+        holder_rows.append({"id": str(holder.id), "name": display_name, "total_income": holder_income, "total_expense": holder_expense, "net_balance": holder_income-holder_expense})
 
     total_budget = db.scalar(select(func.coalesce(func.sum(Project.budget), 0))) or 0
     project_income = db.scalar(select(func.coalesce(func.sum(FinancialTransaction.amount), 0)).where(FinancialTransaction.transaction_type == "income", FinancialTransaction.project_id.is_not(None))) or 0
