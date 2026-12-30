@@ -120,3 +120,15 @@ class ResendVerificationRequest(BaseModel):
     @classmethod
     def normalize_email(cls, value: EmailStr) -> str:
         return str(value).strip().lower()
+
+
+
+class ChangeInitialEmailRequest(BaseModel):
+    current_email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
+    new_email: EmailStr
+
+    @field_validator("current_email", "new_email")
+    @classmethod
+    def normalize_emails(cls, value: EmailStr) -> str:
+        return str(value).strip().lower()
