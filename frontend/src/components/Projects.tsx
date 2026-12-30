@@ -259,7 +259,7 @@ export default function Projects() {
 
         <button
           onClick={openAddForm}
-          className="flex items-center justify-center gap-2 bg-[#F77F73] hover:bg-[#eb7166] text-white px-5 py-3 rounded-xl text-sm font-medium transition"
+          className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#F77F73] to-[#E66E65] hover:from-[#eb7166] hover:to-[#d95f57] text-white px-5 py-3 rounded-xl text-sm font-semibold shadow-md shadow-rose-200/60 transition"
         >
           <Plus size={18} />
           Add Project
@@ -272,8 +272,8 @@ export default function Projects() {
 
         <div className="rounded-2xl border border-[#E9E8E5] bg-white p-5 shadow-[0_3px_16px_rgba(35,30,20,0.035)] transition-shadow hover:shadow-[0_8px_24px_rgba(35,30,20,0.06)]">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-[#FFF0ED] flex items-center justify-center">
-              <FolderKanban className="text-[#F77F73]" size={21} />
+            <div className="w-11 h-11 rounded-xl bg-violet-50 flex items-center justify-center ring-1 ring-violet-100">
+              <FolderKanban className="text-violet-600" size={21} />
             </div>
             <div>
               <p className="text-sm text-[#999999]">Total Projects</p>
@@ -284,10 +284,10 @@ export default function Projects() {
           </div>
         </div>
 
-        <div className="bg-white border border-[#E9E8E5] rounded-2xl p-5">
+        <div className="bg-gradient-to-br from-white to-sky-50/50 border border-sky-100 rounded-2xl p-5">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-orange-50 flex items-center justify-center">
-              <BriefcaseBusiness className="text-orange-500" size={21} />
+            <div className="w-11 h-11 rounded-xl bg-sky-50 flex items-center justify-center ring-1 ring-sky-100">
+              <BriefcaseBusiness className="text-sky-600" size={21} />
             </div>
             <div>
               <p className="text-sm text-[#999999]">In Progress</p>
@@ -298,10 +298,10 @@ export default function Projects() {
           </div>
         </div>
 
-        <div className="bg-white border border-[#E9E8E5] rounded-2xl p-5">
+        <div className="bg-gradient-to-br from-white to-violet-50/40 border border-violet-100 rounded-2xl p-5">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-green-50 flex items-center justify-center">
-              <IndianRupee className="text-green-600" size={21} />
+            <div className="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center ring-1 ring-emerald-100">
+              <IndianRupee className="text-emerald-600" size={21} />
             </div>
             <div>
               <p className="text-sm text-[#999999]">Total Project Budget</p>
@@ -416,7 +416,7 @@ export default function Projects() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-left">
-              <thead className="bg-[#F7F6F3] text-xs text-[#888888]">
+              <thead className="bg-gradient-to-r from-slate-50 to-indigo-50/70 text-xs text-slate-600">
                 <tr>{["PROJECT","CLIENT NAME","CONTRACT","RECEIVED","SPENT","BALANCE","ACTIONS"].map(label=><th key={label} className="px-5 py-4 font-medium">{label}</th>)}</tr>
               </thead>
               <tbody>
@@ -424,8 +424,8 @@ export default function Projects() {
                   const received=Number(project.total_received??0);
                   const spent=Number(project.total_expenditure??0);
                   const balance=Number(project.pending_from_client??Math.max(0,Number(project.budget)-received));
-                  return <tr key={project.id} className="border-t border-[#F0EFEC] hover:bg-[#FAF9F7]">
-                    <td className="px-5 py-4"><p className="text-sm font-semibold text-[#292929]">{project.name}</p><p className="mt-1 text-xs text-[#999999]">{project.project_type} · {project.status}</p></td>
+                  return <tr key={project.id} className="border-t border-[#F0EFEC] transition-colors hover:bg-indigo-50/40">
+                    <td className="px-5 py-4"><p className="text-sm font-semibold text-slate-800">{project.name}</p><p className="mt-1 text-xs text-[#999999]">{project.project_type} · {project.status}</p></td>
                     <td className="px-5 py-4 text-sm text-[#666666]">{project.client_name||"—"}</td>
                     <td className="px-5 py-4 text-sm font-medium">{formatCurrency(project.budget)}</td>
                     <td className="px-5 py-4 text-sm text-emerald-700">{formatCurrency(received)}</td>
