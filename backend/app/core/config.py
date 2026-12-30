@@ -18,7 +18,11 @@ class Settings(BaseSettings):
     # Initial website setup
     INITIAL_SETUP_TOKEN: str | None = None
 
-    # Email configuration
+    # Email configuration (Resend API is preferred in production)
+    RESEND_API_KEY: str | None = None
+    RESEND_FROM_EMAIL: str = "DesignReify <onboarding@resend.dev>"
+
+    # SMTP fallback for environments that permit outbound SMTP
     SMTP_HOST: str | None = None
     SMTP_PORT: int = 587
     SMTP_USERNAME: str | None = None
