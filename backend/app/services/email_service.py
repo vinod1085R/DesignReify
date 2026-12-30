@@ -49,12 +49,12 @@ DesignReify Team
             "Development verification email generated for %s",
             recipient_email,
         )
-        print("\\n" + "=" * 65)
+        print("\n" + "=" * 65)
         print("DESIGNREIFY EMAIL VERIFICATION")
         print("=" * 65)
         print(f"Recipient: {recipient_email}")
-        print(f"Verification link:\\n{verification_link}")
-        print("=" * 65 + "\\n")
+        print(f"Verification link:\n{verification_link}")
+        print("=" * 65 + "\n")
         return
 
     # Resend uses HTTPS, which works on Render Free where outbound SMTP
