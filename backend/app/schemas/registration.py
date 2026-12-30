@@ -1,4 +1,4 @@
-﻿from typing import Literal
+from typing import Literal
 from uuid import UUID
 
 from pydantic import (
@@ -111,3 +111,12 @@ class RegistrationRequestItem(BaseModel):
     
 class EmailVerificationRequest(BaseModel):
     token: str = Field(min_length=20, max_length=200)
+
+
+class ResendVerificationRequest(BaseModel):
+    email: EmailStr
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: EmailStr) -> str:
+        return str(value).strip().lower()
