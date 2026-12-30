@@ -7,6 +7,7 @@ import {
   initialSetup,
   applyForRegistration,
   verifyEmail,
+  resendVerificationEmail,
 } from "./services/api";
 
 import {
@@ -377,6 +378,30 @@ function App() {
                 </div>
 
                 {error && <ErrorMessage message={error} />}
+
+                <div className="flex justify-start mt-3">
+                  <button
+                    type="button"
+                    disabled={loading || !email.trim()}
+                    onClick={async () => {
+                      setError("");
+                      setSuccess("");
+                      setLoading(true);
+                      try {
+                        const result = await resendVerificationEmail(email);
+                        setSuccess(result.message);
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : "Unable to request a verification email.");
+                      } finally {
+                        setLoading(false);
+                      }
+                    }}
+                    className="text-xs font-medium text-[#E9786D] hover:underline disabled:opacity-50"
+                  >
+                    Resend verification email
+                  </button>
+                </div>
+                {success && <SuccessMessage message={success} />}
 
                 <div className="flex justify-end mt-3 mb-7">
 
