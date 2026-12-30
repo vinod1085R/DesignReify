@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     RESEND_API_KEY: str | None = None
     RESEND_FROM_EMAIL: str = "DesignReify <onboarding@resend.dev>"
 
+    # Free Google Apps Script email relay (recommended when no domain is available)
+    GOOGLE_APPS_SCRIPT_URL: str | None = None
+    GOOGLE_APPS_SCRIPT_SECRET: str | None = None
+
     # SMTP fallback for environments that permit outbound SMTP
     SMTP_HOST: str | None = None
     SMTP_PORT: int = 587
