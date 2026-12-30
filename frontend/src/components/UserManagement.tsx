@@ -12,6 +12,7 @@ import {
   AlertCircle,
   ChevronDown,
   ChevronUp,
+  AlertTriangle,
 } from "lucide-react";
 
 import {
@@ -30,6 +31,7 @@ export default function UserManagement() {
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [confirmAction, setConfirmAction] = useState<{ title: string; message: string; label: string; danger: boolean; run: () => Promise<void> } | null>(null);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -54,13 +56,13 @@ export default function UserManagement() {
   async function handleStatusChange(user: ManagedUser) {
     const action = user.is_active ? "deactivate" : "activate";
 
-    const confirmed = window.confirm(
-      `Are you sure you want to ${action} ${user.full_name}'s account?`
-    );
-
-    if (!confirmed) return;
-
-    setUpdating(user.id);
+    setConfirmAction({
+      title: action === "activate" ? "Activate account" : "Deactivate account",
+      message: `Are you sure you want to ${action} ${user.full_name}'s account?`,
+      label: action === "activate" ? "Activate account" : "Deactivate account",
+      danger: user.is_active,
+      run: async () => {
+        setUpdating(user.id);
     setError("");
     setSuccess("");
 
@@ -87,9 +89,10 @@ export default function UserManagement() {
           ? err.message
           : "Unable to update account."
       );
-    } finally {
-      setUpdating(null);
-    }
+        setUpdating(null);
+        setConfirmAction(null);
+      }
+    });
   }
 
   const filteredUsers = users.filter((user) => {
@@ -115,7 +118,7 @@ export default function UserManagement() {
   ).length;
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] space-y-6 p-5 md:p-7 lg:p-8">
+    <div className="dr-page-enter mx-auto w-full max-w-[1600px] space-y-6 p-5 md:p-7 lg:p-8">
 
       {/* PAGE HEADER */}
 
@@ -280,7 +283,7 @@ export default function UserManagement() {
                 {filteredUsers.map((user) => (
                   <tr
                     key={user.id}
-                    className="border-t border-[#F0F0F0] hover:bg-[#FFF8F6]"
+                    className="dr-table-row border-t border-[#F0F0F0] hover:bg-[#FFF8F6]"
                   >
                     <td className="px-6 py-5">
                       <p className="text-sm font-semibold">
@@ -377,6 +380,19 @@ export default function UserManagement() {
       <p className="mt-5 text-xs text-[#999999]">
         Account changes are enforced by the backend and recorded in the audit log.
       </p>
+      {confirmAction && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#171717]/45 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setConfirmAction(null); }}>
+          <div role="dialog" aria-modal="true" aria-labelledby="user-confirm-title" className="w-full max-w-md rounded-2xl border border-[#E8E4DC] bg-white p-6 shadow-2xl">
+            <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-xl ${confirmAction.danger ? "bg-[#FFF0EE] text-[#D66C62]" : "bg-[#EAF6EF] text-[#41966A]"}`}><AlertTriangle size={22} /></div>
+            <h2 id="user-confirm-title" className="text-lg font-semibold text-[#292929]">{confirmAction.title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#777777]">{confirmAction.message}</p>
+            <div className="mt-7 flex justify-end gap-3">
+              <button onClick={() => setConfirmAction(null)} className="rounded-xl border border-[#E8E4DC] px-4 py-2.5 text-sm font-medium text-[#666666] hover:bg-[#F9F8F5]">Cancel</button>
+              <button onClick={() => void confirmAction.run()} disabled={!!updating || !!reviewing} className={`rounded-xl px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50 ${confirmAction.danger ? "bg-[#D66C62] hover:bg-[#BE5B52]" : "bg-[#292929] hover:bg-[#444444]"}`}>{confirmAction.label}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -455,13 +471,13 @@ function RegistrationRequests() {
 
     const action = decision === "APPROVE" ? "approve" : "reject";
 
-    const confirmed = window.confirm(
-      `Are you sure you want to ${action} ${request.full_name}'s ${request.requested_role.toLowerCase()} application?`
-    );
-
-    if (!confirmed) return;
-
-    setReviewing(request.id);
+    setConfirmAction({
+      title: decision === "APPROVE" ? "Approve application" : "Reject application",
+      message: `Are you sure you want to ${action} ${request.full_name}'s ${request.requested_role.toLowerCase()} application?`,
+      label: decision === "APPROVE" ? "Approve application" : "Reject application",
+      danger: decision === "REJECT",
+      run: async () => {
+        setReviewing(request.id);
     setError("");
     setSuccess("");
 
@@ -485,9 +501,10 @@ await loadRequests();
           ? err.message
           : "Unable to review this application."
       );
-    } finally {
-      setReviewing(null);
-    }
+        setReviewing(null);
+        setConfirmAction(null);
+      }
+    });
   }
 
   return (
