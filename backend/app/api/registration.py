@@ -1,4 +1,4 @@
-﻿import hashlib
+import hashlib
 import logging
 import secrets
 
@@ -22,6 +22,7 @@ from app.models.registration import (
 from app.schemas.registration import (
     InitialSetupRequest,
     EmailVerificationRequest,
+    ResendVerificationRequest,
     RegistrationApplicationRequest,
     RegistrationApplicationResponse,
     RegistrationReviewRequest,
@@ -222,6 +223,86 @@ def initial_setup(
         "email": user.email,
         "email_verification_required": True,
     }
+
+
+
+# ============================================================
+# RESEND INITIAL PROPRIETOR VERIFICATION EMAIL
+# ============================================================
+
+@router.post("/resend-verification")
+def resend_verification_email(
+    data: ResendVerificationRequest,
+    db: Session = Depends(get_db),
+):
+    # Always return the same public response to avoid account enumeration.
+    generic_response = {
+        "success": True,
+        "message": "If an unverified account exists for this email, a verification link will be sent.",
+    }
+
+    try:
+        user = db.execute(
+            select(User)
+            .where(func.lower(User.email) == data.email)
+            .with_for_update()
+        ).scalar_one_or_none()
+
+        if user is None or user.is_verified or not user.is_active:
+            return generic_response
+
+        now = datetime.now(timezone.utc)
+
+        latest_token = db.scalar(
+            select(EmailVerificationToken)
+            .where(EmailVerificationToken.user_id == user.id)
+            .order_by(EmailVerificationToken.created_at.desc())
+            .limit(1)
+        )
+
+        # Enforce a 60-second resend cooldown per account.
+        if latest_token is not None:
+            created_at = latest_token.created_at
+            if created_at.tzinfo is None:
+                created_at = created_at.replace(tzinfo=timezone.utc)
+            if now - created_at < timedelta(seconds=60):
+                return generic_response
+
+        # Invalidate any previous unused tokens before issuing a fresh one.
+        db.query(EmailVerificationToken).filter(
+            EmailVerificationToken.user_id == user.id,
+            EmailVerificationToken.consumed_at.is_(None),
+        ).update(
+            {EmailVerificationToken.consumed_at: now},
+            synchronize_session=False,
+        )
+
+        raw_token = secrets.token_urlsafe(32)
+        db.add(
+            EmailVerificationToken(
+                user_id=user.id,
+                token_hash=hashlib.sha256(raw_token.encode("utf-8")).hexdigest(),
+                expires_at=now + timedelta(hours=24),
+            )
+        )
+        db.commit()
+
+        try:
+            send_verification_email(
+                recipient_email=user.email,
+                full_name=user.full_name,
+                verification_token=raw_token,
+            )
+        except Exception:
+            logger.exception("Resent verification email delivery failed.")
+
+        return generic_response
+
+    except Exception:
+        db.rollback()
+        logger.exception("Verification email resend request failed.")
+        # Keep the response generic; do not disclose account existence.
+        return generic_response
 
 
 # ============================================================
