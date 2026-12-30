@@ -22,7 +22,7 @@ def send_verification_email(
     query = urlencode({"token": verification_token})
 
     verification_link = (
-        f"{settings.FRONTEND_URL.rstrip('/')}/verify-email?{query}"
+        f"{settings.FRONTEND_URL.rstrip('/')}/?{query}"
     )
 
     subject = "Verify your DesignReify account"
