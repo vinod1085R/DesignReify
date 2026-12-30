@@ -145,3 +145,26 @@ svg {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Shared DesignReify page and interaction polish */
+@keyframes dr-page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dr-page-enter {
+  animation: dr-page-enter 420ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.dr-table-row {
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.dr-surface {
+  transform-origin: center top;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dr-page-enter { animation: none; }
+  .dr-table-row { transition: none; }
+}
