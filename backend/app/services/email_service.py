@@ -1,5 +1,8 @@
+import json
 import logging
 import smtplib
+import urllib.error
+import urllib.request
 
 from email.message import EmailMessage
 from urllib.parse import urlencode
@@ -24,8 +27,7 @@ def send_verification_email(
 
     subject = "Verify your DesignReify account"
 
-    body = f"""
-Hello {full_name},
+    body = f"""Hello {full_name},
 
 Thank you for registering with DesignReify.
 
@@ -43,22 +45,67 @@ DesignReify Team
 
     # Development mode: display the link in the backend terminal.
     if settings.APP_ENV == "development":
-
         logger.info(
             "Development verification email generated for %s",
             recipient_email,
         )
-
-        print("\n" + "=" * 65)
+        print("\\n" + "=" * 65)
         print("DESIGNREIFY EMAIL VERIFICATION")
         print("=" * 65)
         print(f"Recipient: {recipient_email}")
-        print(f"Verification link:\n{verification_link}")
-        print("=" * 65 + "\n")
-
+        print(f"Verification link:\\n{verification_link}")
+        print("=" * 65 + "\\n")
         return
 
-    # Production must have complete SMTP configuration.
+    # Resend uses HTTPS, which works on Render Free where outbound SMTP
+    # connections are restricted. If configured, it takes priority.
+    if settings.RESEND_API_KEY:
+        payload = json.dumps({
+            "from": settings.RESEND_FROM_EMAIL,
+            "to": [recipient_email],
+            "subject": subject,
+            "text": body,
+        }).encode("utf-8")
+
+        request = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=payload,
+            headers={
+                "Authorization": f"Bearer {settings.RESEND_API_KEY}",
+                "Content-Type": "application/json",
+                "User-Agent": "DesignReify/1.0",
+            },
+            method="POST",
+        )
+
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                result = json.loads(response.read().decode("utf-8"))
+                logger.info(
+                    "Verification email accepted by Resend for %s (id=%s)",
+                    recipient_email,
+                    result.get("id", "unknown"),
+                )
+            return
+        except urllib.error.HTTPError as exc:
+            error_body = exc.read().decode("utf-8", errors="replace")
+            logger.error(
+                "Resend rejected verification email for %s (HTTP %s): %s",
+                recipient_email,
+                exc.code,
+                error_body[:1000],
+            )
+            raise RuntimeError(
+                f"Resend email delivery failed with HTTP {exc.code}."
+            ) from exc
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            logger.exception(
+                "Could not reach Resend API while sending to %s",
+                recipient_email,
+            )
+            raise RuntimeError("Could not connect to the Resend email API.") from exc
+
+    # SMTP fallback for non-Render environments that allow outbound SMTP.
     smtp_values = (
         settings.SMTP_HOST,
         settings.SMTP_USERNAME,
@@ -68,8 +115,8 @@ DesignReify Team
 
     if not all(smtp_values):
         raise RuntimeError(
-            "SMTP configuration is incomplete. "
-            "Cannot send verification email."
+            "Email delivery is not configured. Set RESEND_API_KEY "
+            "or complete SMTP configuration."
         )
 
     message = EmailMessage()
@@ -84,24 +131,15 @@ DesignReify Team
             settings.SMTP_PORT,
             timeout=settings.SMTP_TIMEOUT,
         ) as server:
-
             server.ehlo()
-
             if settings.SMTP_USE_TLS:
                 server.starttls()
                 server.ehlo()
-
-            server.login(
-                settings.SMTP_USERNAME,
-                settings.SMTP_PASSWORD,
-            )
-
+            server.login(settings.SMTP_USERNAME, settings.SMTP_PASSWORD)
             server.send_message(message)
-
     except (smtplib.SMTPException, OSError):
         logger.exception(
             "Failed to send verification email to %s",
             recipient_email,
         )
         raise
-    
