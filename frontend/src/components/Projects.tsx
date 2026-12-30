@@ -272,8 +272,8 @@ export default function Projects() {
 
         <div className="rounded-2xl border border-[#E9E8E5] bg-white p-5 shadow-[0_3px_16px_rgba(35,30,20,0.035)] transition-shadow hover:shadow-[0_8px_24px_rgba(35,30,20,0.06)]">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-violet-50 flex items-center justify-center ring-1 ring-violet-100">
-              <FolderKanban className="text-violet-600" size={21} />
+            <div className="w-11 h-11 rounded-xl bg-[#FFF0ED] flex items-center justify-center ring-1 ring-[#F8D9D4]">
+              <FolderKanban className="text-[#F77F73]" size={21} />
             </div>
             <div>
               <p className="text-sm text-[#999999]">Total Projects</p>
@@ -284,10 +284,10 @@ export default function Projects() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-white to-sky-50/50 border border-sky-100 rounded-2xl p-5">
+        <div className="bg-white border border-[#E9E8E5] rounded-2xl p-5 shadow-[0_3px_16px_rgba(35,30,20,0.035)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F2C7C1] hover:shadow-[0_10px_28px_rgba(35,30,20,0.07)]">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-sky-50 flex items-center justify-center ring-1 ring-sky-100">
-              <BriefcaseBusiness className="text-sky-600" size={21} />
+            <div className="w-11 h-11 rounded-xl bg-[#F5F4F2] flex items-center justify-center ring-1 ring-[#E9E8E5]">
+              <BriefcaseBusiness className="text-[#777777]" size={21} />
             </div>
             <div>
               <p className="text-sm text-[#999999]">In Progress</p>
@@ -298,10 +298,10 @@ export default function Projects() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-white to-violet-50/40 border border-violet-100 rounded-2xl p-5">
+        <div className="bg-white border border-[#E9E8E5] rounded-2xl p-5 shadow-[0_3px_16px_rgba(35,30,20,0.035)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F2C7C1] hover:shadow-[0_10px_28px_rgba(35,30,20,0.07)]">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center ring-1 ring-emerald-100">
-              <IndianRupee className="text-emerald-600" size={21} />
+            <div className="w-11 h-11 rounded-xl bg-[#FFF0ED] flex items-center justify-center ring-1 ring-[#F8D9D4]">
+              <IndianRupee className="text-[#F77F73]" size={21} />
             </div>
             <div>
               <p className="text-sm text-[#999999]">Total Project Budget</p>
@@ -416,7 +416,7 @@ export default function Projects() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-left">
-              <thead className="bg-gradient-to-r from-slate-50 to-indigo-50/70 text-xs text-slate-600">
+              <thead className="bg-[#F7F6F3] text-xs text-[#777777]">
                 <tr>{["PROJECT","CLIENT NAME","CONTRACT","RECEIVED","SPENT","BALANCE","ACTIONS"].map(label=><th key={label} className="px-5 py-4 font-medium">{label}</th>)}</tr>
               </thead>
               <tbody>
@@ -424,17 +424,17 @@ export default function Projects() {
                   const received=Number(project.total_received??0);
                   const spent=Number(project.total_expenditure??0);
                   const balance=Number(project.pending_from_client??Math.max(0,Number(project.budget)-received));
-                  return <tr key={project.id} className="border-t border-[#F0EFEC] transition-colors hover:bg-indigo-50/40">
-                    <td className="px-5 py-4"><p className="text-sm font-semibold text-slate-800">{project.name}</p><p className="mt-1 text-xs text-[#999999]">{project.project_type} · {project.status}</p></td>
+                  return <tr key={project.id} className="border-t border-[#F0EFEC] transition-colors duration-200 hover:bg-[#FFF8F7]">
+                    <td className="px-5 py-4"><p className="text-sm font-semibold text-[#292929]">{project.name}</p><p className="mt-1 text-xs text-[#999999]">{project.project_type} · {project.status}</p></td>
                     <td className="px-5 py-4 text-sm text-[#666666]">{project.client_name||"—"}</td>
                     <td className="px-5 py-4 text-sm font-medium">{formatCurrency(project.budget)}</td>
                     <td className="px-5 py-4 text-sm text-emerald-700">{formatCurrency(received)}</td>
                     <td className="px-5 py-4 text-sm text-rose-600">{formatCurrency(spent)}</td>
                     <td className="px-5 py-4 text-sm font-semibold">{formatCurrency(balance)}</td>
                     <td className="px-5 py-4"><div className="flex justify-end gap-3">
-                      <button onClick={()=>void openDetails(project)} className="text-[#777777] hover:text-[#F77F73]" title="View project details"><Eye size={17}/></button>
-                      <button onClick={()=>openEditForm(project)} className="text-[#777777] hover:text-[#F77F73]" title="Edit project"><Pencil size={17}/></button>
-                      <button onClick={()=>void handleDelete(project)} className="text-[#999999] hover:text-red-500" title="Delete project"><Trash2 size={17}/></button>
+                      <button onClick={()=>void openDetails(project)} className="group rounded-lg border border-[#EAE8E5] bg-white p-2 text-[#777777] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F4C6C0] hover:bg-[#FFF0ED] hover:text-[#E9786D] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F77F73]/30" title="View project details"><Eye size={17}/></button>
+                      <button onClick={()=>openEditForm(project)} className="group rounded-lg border border-[#EAE8E5] bg-white p-2 text-[#777777] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F4C6C0] hover:bg-[#FFF0ED] hover:text-[#E9786D] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F77F73]/30" title="Edit project"><Pencil size={17}/></button>
+                      <button onClick={()=>void handleDelete(project)} className="group rounded-lg border border-[#EAE8E5] bg-white p-2 text-[#999999] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300/40" title="Delete project"><Trash2 size={17}/></button>
                     </div></td>
                   </tr>;
                 })}
@@ -446,7 +446,7 @@ export default function Projects() {
 
       {detailProject && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-xl p-6">
+          <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto border border-white/70 shadow-[0_24px_80px_rgba(25,22,20,0.22)] p-6">
             <div className="flex items-start justify-between mb-5"><div><h2 className="text-xl font-semibold">{detailProject.name}</h2><p className="text-sm text-[#999] mt-1">{detailProject.client_name || "No client"} · Project financial details</p></div><button onClick={()=>setDetailProject(null)}><X size={20}/></button></div>
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">{[["Contract",detailProject.budget],["Received",detailProject.total_received??0],["Expenditure",detailProject.total_expenditure??0],["Pending",detailProject.pending_from_client??detailProject.budget],["Project Cash",detailProject.project_cash_balance??0]].map(([label,value])=><div key={String(label)} className="rounded-xl bg-[#F7F6F3] p-4"><p className="text-xs text-[#888]">{label}</p><p className="mt-1 font-semibold">{formatCurrency(value as string|number)}</p></div>)}</div>
             <h3 className="font-semibold mb-3">Payment & expense history</h3><div className="overflow-x-auto mb-6"><table className="w-full text-sm text-left"><thead className="bg-[#F7F6F3] text-xs"><tr>{["Date","Type","Category","Amount","Account Holder"].map(x=><th className="p-3" key={x}>{x}</th>)}</tr></thead><tbody>{detailTransactions.map(t=><tr key={t.id} className="border-t"><td className="p-3">{formatDate(t.transaction_date)}</td><td className="p-3 capitalize">{t.transaction_type}</td><td className="p-3">{t.category}</td><td className="p-3">{formatCurrency(t.amount)}</td><td className="p-3">{detailHolders.find((holder) => holder.id === t.account_holder_id)?.name || "—"}</td></tr>)}{!detailTransactions.length&&<tr><td colSpan={5} className="p-5 text-center text-[#999]">No linked financial entries.</td></tr>}</tbody></table></div>
@@ -459,7 +459,7 @@ export default function Projects() {
 
       {showForm && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl">
+          <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-white/70 shadow-[0_24px_80px_rgba(25,22,20,0.22)]">
 
             <div className="flex justify-between items-center p-6 border-b border-[#E9E8E5]">
               <div>
@@ -579,7 +579,7 @@ export default function Projects() {
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="px-5 py-3 rounded-xl border border-[#E9E8E5] text-sm"
+                  className="px-5 py-3 rounded-xl border border-[#E9E8E5] bg-white text-sm font-medium text-[#666] transition-all duration-200 hover:border-[#D8D5D0] hover:bg-[#F7F6F3]"
                 >
                   Cancel
                 </button>
@@ -587,7 +587,7 @@ export default function Projects() {
                 <button
                   type="submit"
                   disabled={saving || eligibleProprietors.length === 0 || form.manager_ids.length === 0}
-                  className="px-6 py-3 rounded-xl bg-[#F77F73] hover:bg-[#eb7166] text-white text-sm disabled:opacity-50"
+                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#F77F73] to-[#E66E65] text-white text-sm font-semibold shadow-md shadow-[#F77F73]/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#F77F73]/25 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {saving
                     ? "Saving..."
