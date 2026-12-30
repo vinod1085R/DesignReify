@@ -147,6 +147,15 @@ export async function applyForRegistration(
   );
 }
 
+export async function resendVerificationEmail(
+  email: string
+): Promise<{ success: boolean; message: string }> {
+  return request("/api/registration/resend-verification", {
+    method: "POST",
+    body: JSON.stringify({ email: email.trim().toLowerCase() }),
+  });
+}
+
 export async function verifyEmail(
   token: string
 ): Promise<{ success: boolean; message: string }> {
