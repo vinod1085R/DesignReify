@@ -70,14 +70,60 @@ DesignReify Team
 
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
-                result = json.loads(response.read().decode("utf-8"))
+                response_text = response.read().decode("utf-8", errors="replace")
+                status_code = response.status
+
+            try:
+                result = json.loads(response_text)
+            except json.JSONDecodeError as exc:
+                logger.error(
+                    "Google Apps Script returned non-JSON response for %s "
+                    "(HTTP %s): %s",
+                    recipient_email,
+                    status_code,
+                    response_text[:1500],
+                )
+                raise RuntimeError(
+                    "Google Apps Script returned an invalid response."
+                ) from exc
+
             if result.get("success") is not True:
-                raise RuntimeError("Google Apps Script rejected the email request.")
-            logger.info("Verification email accepted by Google Apps Script for %s", recipient_email)
+                # Never log the request payload or secret.
+                relay_error = str(result.get("error", "Unknown relay error"))[:500]
+                logger.error(
+                    "Google Apps Script rejected verification email for %s: %s",
+                    recipient_email,
+                    relay_error,
+                )
+                raise RuntimeError(
+                    f"Google Apps Script rejected the email: {relay_error}"
+                )
+
+            logger.info(
+                "Google Apps Script accepted verification email for %s",
+                recipient_email,
+            )
             return
-        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError) as exc:
-            logger.exception("Google Apps Script email relay failed for %s", recipient_email)
-            raise RuntimeError("Google Apps Script email delivery failed.") from exc
+
+        except urllib.error.HTTPError as exc:
+            error_body = exc.read().decode("utf-8", errors="replace")
+            logger.error(
+                "Google Apps Script HTTP error for %s (HTTP %s): %s",
+                recipient_email,
+                exc.code,
+                error_body[:1500],
+            )
+            raise RuntimeError(
+                f"Google Apps Script returned HTTP {exc.code}."
+            ) from exc
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            logger.exception(
+                "Google Apps Script connection failed for %s",
+                recipient_email,
+            )
+            raise RuntimeError(
+                "Could not connect to Google Apps Script email relay."
+            ) from exc
 
     # Resend fallback when the Google Apps Script relay is not configured.
     if settings.RESEND_API_KEY:
@@ -116,10 +162,17 @@ DesignReify Team
                 exc.code,
                 error_body[:1000],
             )
-            raise RuntimeError(f"Resend email delivery failed with HTTP {exc.code}.") from exc
+            raise RuntimeError(
+                f"Resend email delivery failed with HTTP {exc.code}."
+            ) from exc
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            logger.exception("Could not reach Resend API while sending to %s", recipient_email)
-            raise RuntimeError("Could not connect to the Resend email API.") from exc
+            logger.exception(
+                "Could not reach Resend API while sending to %s",
+                recipient_email,
+            )
+            raise RuntimeError(
+                "Could not connect to the Resend email API."
+            ) from exc
 
     smtp_values = (
         settings.SMTP_HOST,
