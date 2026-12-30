@@ -9,19 +9,24 @@ from app.api.project import router as projects_router
 from app.api.accounting import router as accounting_router
 from app.api.billing import router as billing_router
 from app.api.dashboard import router as dashboard_router
+from app.core.config import settings
 
 app = FastAPI(title="DesignReify API", description="Business Management Suite for DesignReify", version="1.0.0")
 
 # Allow Vite's local development ports, including its automatic fallback
 # when the default port 5173 is already occupied.
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5174",
+]
+if settings.FRONTEND_URL and settings.FRONTEND_URL.rstrip("/") not in allowed_origins:
+    allowed_origins.append(settings.FRONTEND_URL.rstrip("/"))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:5174",
-        "http://127.0.0.1:5174",
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
