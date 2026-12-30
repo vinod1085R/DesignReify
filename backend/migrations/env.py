@@ -1,11 +1,10 @@
-import http
 from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from app.core.config import settings
-from app.database import Base
+from app.database import Base, normalize_database_url
 
 # Import models so Alembic can detect their tables.
 import app.models
@@ -16,11 +15,10 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# Register all application models.
 target_metadata = Base.metadata
 
-# Load database URL from the backend .env file.
-database_url = settings.DATABASE_URL
+# Normalize Neon/PostgreSQL URLs to the installed psycopg 3 driver.
+database_url = normalize_database_url(settings.DATABASE_URL)
 
 # Escape percent characters for ConfigParser.
 config.set_main_option(
