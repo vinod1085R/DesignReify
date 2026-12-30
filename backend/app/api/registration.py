@@ -243,20 +243,40 @@ def resend_verification_email(
     }
 
     try:
+        now = datetime.now(timezone.utc)
+
         user = db.execute(
             select(User)
             .where(func.lower(User.email) == data.email)
             .with_for_update()
         ).scalar_one_or_none()
 
-        if user is None or user.is_verified or not user.is_active:
-            return generic_response
-
-        now = datetime.now(timezone.utc)
+        # Existing user account (initial proprietor or another unverified user).
+        if user is not None:
+            if user.is_verified or not user.is_active:
+                return generic_response
+            token_filter = EmailVerificationToken.user_id == user.id
+            registration = None
+        else:
+            # Pending worker/proprietor application: resend its own verification.
+            registration = db.execute(
+                select(RegistrationRequest)
+                .where(
+                    func.lower(RegistrationRequest.email) == data.email,
+                    RegistrationRequest.status == "PENDING",
+                    RegistrationRequest.email_verified.is_(False),
+                )
+                .with_for_update()
+            ).scalar_one_or_none()
+            if registration is None:
+                return generic_response
+            token_filter = (
+                EmailVerificationToken.registration_request_id == registration.id
+            )
 
         latest_token = db.scalar(
             select(EmailVerificationToken)
-            .where(EmailVerificationToken.user_id == user.id)
+            .where(token_filter)
             .order_by(EmailVerificationToken.created_at.desc())
             .limit(1)
         )
@@ -271,7 +291,7 @@ def resend_verification_email(
 
         # Invalidate any previous unused tokens before issuing a fresh one.
         db.query(EmailVerificationToken).filter(
-            EmailVerificationToken.user_id == user.id,
+            token_filter,
             EmailVerificationToken.consumed_at.is_(None),
         ).update(
             {EmailVerificationToken.consumed_at: now},
@@ -281,7 +301,10 @@ def resend_verification_email(
         raw_token = secrets.token_urlsafe(32)
         db.add(
             EmailVerificationToken(
-                user_id=user.id,
+                user_id=user.id if registration is None else None,
+                registration_request_id=(
+                    registration.id if registration is not None else None
+                ),
                 token_hash=hashlib.sha256(raw_token.encode("utf-8")).hexdigest(),
                 expires_at=now + timedelta(hours=24),
             )
@@ -290,8 +313,8 @@ def resend_verification_email(
 
         try:
             send_verification_email(
-                recipient_email=user.email,
-                full_name=user.full_name,
+                recipient_email=(user.email if registration is None else registration.email),
+                full_name=(user.full_name if registration is None else registration.full_name),
                 verification_token=raw_token,
             )
         except Exception:
