@@ -18,15 +18,10 @@ def send_verification_email(
     full_name: str,
     verification_token: str,
 ) -> None:
-
     query = urlencode({"token": verification_token})
-
-    verification_link = (
-        f"{settings.FRONTEND_URL.rstrip('/')}/?{query}"
-    )
+    verification_link = f"{settings.FRONTEND_URL.rstrip('/')}/?{query}"
 
     subject = "Verify your DesignReify account"
-
     body = f"""Hello {full_name},
 
 Thank you for registering with DesignReify.
@@ -43,12 +38,8 @@ Regards,
 DesignReify Team
 """
 
-    # Development mode: display the link in the backend terminal.
     if settings.APP_ENV == "development":
-        logger.info(
-            "Development verification email generated for %s",
-            recipient_email,
-        )
+        logger.info("Development verification email generated for %s", recipient_email)
         print("\n" + "=" * 65)
         print("DESIGNREIFY EMAIL VERIFICATION")
         print("=" * 65)
@@ -57,8 +48,38 @@ DesignReify Team
         print("=" * 65 + "\n")
         return
 
-    # Resend uses HTTPS, which works on Render Free where outbound SMTP
-    # connections are restricted. If configured, it takes priority.
+    # Google Apps Script Gmail relay takes priority when configured.
+    if settings.GOOGLE_APPS_SCRIPT_URL and settings.GOOGLE_APPS_SCRIPT_SECRET:
+        payload = json.dumps({
+            "secret": settings.GOOGLE_APPS_SCRIPT_SECRET,
+            "to": recipient_email,
+            "name": full_name,
+            "subject": subject,
+            "text": body,
+        }).encode("utf-8")
+
+        request = urllib.request.Request(
+            settings.GOOGLE_APPS_SCRIPT_URL,
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "User-Agent": "DesignReify/1.0",
+            },
+            method="POST",
+        )
+
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                result = json.loads(response.read().decode("utf-8"))
+            if result.get("success") is not True:
+                raise RuntimeError("Google Apps Script rejected the email request.")
+            logger.info("Verification email accepted by Google Apps Script for %s", recipient_email)
+            return
+        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError) as exc:
+            logger.exception("Google Apps Script email relay failed for %s", recipient_email)
+            raise RuntimeError("Google Apps Script email delivery failed.") from exc
+
+    # Resend fallback when the Google Apps Script relay is not configured.
     if settings.RESEND_API_KEY:
         payload = json.dumps({
             "from": settings.RESEND_FROM_EMAIL,
@@ -81,11 +102,11 @@ DesignReify Team
         try:
             with urllib.request.urlopen(request, timeout=20) as response:
                 result = json.loads(response.read().decode("utf-8"))
-                logger.info(
-                    "Verification email accepted by Resend for %s (id=%s)",
-                    recipient_email,
-                    result.get("id", "unknown"),
-                )
+            logger.info(
+                "Verification email accepted by Resend for %s (id=%s)",
+                recipient_email,
+                result.get("id", "unknown"),
+            )
             return
         except urllib.error.HTTPError as exc:
             error_body = exc.read().decode("utf-8", errors="replace")
@@ -95,27 +116,20 @@ DesignReify Team
                 exc.code,
                 error_body[:1000],
             )
-            raise RuntimeError(
-                f"Resend email delivery failed with HTTP {exc.code}."
-            ) from exc
+            raise RuntimeError(f"Resend email delivery failed with HTTP {exc.code}.") from exc
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            logger.exception(
-                "Could not reach Resend API while sending to %s",
-                recipient_email,
-            )
+            logger.exception("Could not reach Resend API while sending to %s", recipient_email)
             raise RuntimeError("Could not connect to the Resend email API.") from exc
 
-    # SMTP fallback for non-Render environments that allow outbound SMTP.
     smtp_values = (
         settings.SMTP_HOST,
         settings.SMTP_USERNAME,
         settings.SMTP_PASSWORD,
         settings.SMTP_FROM_EMAIL,
     )
-
     if not all(smtp_values):
         raise RuntimeError(
-            "Email delivery is not configured. Set RESEND_API_KEY "
+            "Email delivery is not configured. Set Google Apps Script, RESEND_API_KEY, "
             "or complete SMTP configuration."
         )
 
@@ -138,8 +152,5 @@ DesignReify Team
             server.login(settings.SMTP_USERNAME, settings.SMTP_PASSWORD)
             server.send_message(message)
     except (smtplib.SMTPException, OSError):
-        logger.exception(
-            "Failed to send verification email to %s",
-            recipient_email,
-        )
+        logger.exception("Failed to send verification email to %s", recipient_email)
         raise
