@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db, get_current_user
 from app.core.config import settings
-from app.core.security import hash_password
+from app.core.security import hash_password, verify_password
 
 from app.models import User, UserRole, AuditLog
 from app.models.registration import (
@@ -23,6 +23,7 @@ from app.schemas.registration import (
     InitialSetupRequest,
     EmailVerificationRequest,
     ResendVerificationRequest,
+    ChangeInitialEmailRequest,
     RegistrationApplicationRequest,
     RegistrationApplicationResponse,
     RegistrationReviewRequest,
@@ -747,3 +748,138 @@ def review_registration(
             status_code=500,
             detail="Unable to review registration application.",
         )
+
+
+# ============================================================
+# CHANGE INITIAL PROPRIETOR EMAIL BEFORE VERIFICATION
+# ============================================================
+
+@router.post("/change-initial-email")
+def change_initial_proprietor_email(
+    data: ChangeInitialEmailRequest,
+    db: Session = Depends(get_db),
+):
+    """
+    Safely changes the existing unverified initial proprietor's email.
+    Requires the existing email and password; preserves the same user ID
+    and all related accounting records.
+    """
+    try:
+        user = db.execute(
+            select(User)
+            .where(func.lower(User.email) == data.current_email)
+            .with_for_update()
+        ).scalar_one_or_none()
+
+        # Keep credential errors generic.
+        if (
+            user is None
+            or user.role != UserRole.SUPER_ADMIN
+            or user.is_verified
+            or not user.is_active
+            or not verify_password(data.password, user.password_hash)
+        ):
+            raise HTTPException(
+                status_code=401,
+                detail="The current email or password is incorrect, or this account is not eligible for an email change.",
+            )
+
+        if data.new_email == user.email.lower():
+            raise HTTPException(
+                status_code=400,
+                detail="The new email must be different from the current email.",
+            )
+
+        email_in_use = db.scalar(
+            select(User.id).where(
+                func.lower(User.email) == data.new_email,
+                User.id != user.id,
+            )
+        )
+        if email_in_use:
+            raise HTTPException(
+                status_code=409,
+                detail="An account with the new email already exists.",
+            )
+
+        now = datetime.now(timezone.utc)
+        old_email = user.email
+
+        # Invalidate every unused verification token before issuing a new one.
+        db.query(EmailVerificationToken).filter(
+            EmailVerificationToken.user_id == user.id,
+            EmailVerificationToken.consumed_at.is_(None),
+        ).update(
+            {EmailVerificationToken.consumed_at: now},
+            synchronize_session=False,
+        )
+
+        raw_token = secrets.token_urlsafe(32)
+        user.email = data.new_email
+        user.is_verified = False
+
+        db.add(
+            EmailVerificationToken(
+                user_id=user.id,
+                token_hash=hashlib.sha256(
+                    raw_token.encode("utf-8")
+                ).hexdigest(),
+                expires_at=now + timedelta(hours=24),
+            )
+        )
+
+        db.add(
+            AuditLog(
+                actor_user_id=user.id,
+                target_user_id=user.id,
+                action="INITIAL_PROPRIETOR_EMAIL_CHANGED",
+                entity_type="USER",
+                entity_id=str(user.id),
+                details={
+                    "old_email": old_email,
+                    "new_email": data.new_email,
+                    "email_verified": False,
+                },
+            )
+        )
+
+        db.commit()
+
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception:
+        db.rollback()
+        logger.exception("Initial proprietor email change failed.")
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to change the email address. Please try again.",
+        )
+
+    # Email delivery is attempted only after the transaction is committed.
+    try:
+        send_verification_email(
+            recipient_email=user.email,
+            full_name=user.full_name,
+            verification_token=raw_token,
+        )
+        email_sent = True
+    except Exception:
+        logger.exception(
+            "New initial proprietor verification email could not be delivered."
+        )
+        email_sent = False
+
+    return {
+        "success": True,
+        "message": (
+            "Email address updated. "
+            + (
+                "A new verification link has been sent."
+                if email_sent
+                else "Email delivery failed; use Resend verification email on the login page."
+            )
+        ),
+        "email": user.email,
+        "email_verification_required": True,
+    }
