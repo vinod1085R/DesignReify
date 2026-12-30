@@ -73,24 +73,24 @@ export default function Dashboard({onLogout}:{onLogout:()=>void}){
  const select=(id:WorkspaceTab)=>{setActive(id);setSidebarOpen(false);};
  return <div className="min-h-screen bg-[#F7F6F3] flex text-[#292929] selection:bg-[#FFE2DE]">
   {sidebarOpen&&<div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={()=>setSidebarOpen(false)}/>}
-  <aside className={`fixed inset-y-0 left-0 z-50 w-[276px] overflow-hidden bg-[#202020] text-white flex flex-col border-r border-white/[0.07] shadow-2xl shadow-black/20 transition-transform duration-300 ${sidebarOpen?"translate-x-0":"-translate-x-full lg:translate-x-0"}`}>
+  <aside className={`fixed inset-y-0 left-0 z-50 w-[276px] overflow-y-auto overscroll-contain bg-[#202020] text-white flex flex-col border-r border-white/[0.07] shadow-2xl shadow-black/20 transition-transform duration-300 ${sidebarOpen?"translate-x-0":"-translate-x-full lg:translate-x-0"}`}>
    <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#F77F73]/[0.09] blur-3xl"/>
    <div className="relative flex h-[82px] shrink-0 items-center justify-between border-b border-white/[0.08] px-5"><SidebarBrand/><button onClick={()=>setSidebarOpen(false)} className="rounded-lg p-2 text-white/55 transition hover:bg-white/10 hover:text-white lg:hidden"><X size={20}/></button></div>
-   <div className="relative mx-4 mt-5 flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.045] px-3 py-3">
+   <div className="relative mx-4 mt-4 flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.045] px-3 py-3">
     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F77F73]/15 text-[#FF9A90]"><BriefcaseBusiness size={17}/></div>
     <div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40">Your workspace</p><p className="mt-0.5 truncate text-xs font-medium text-white/90">DesignReify Office</p></div>
     <span className="ml-auto h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_9px_rgba(52,211,153,0.65)]"/>
    </div>
-   <div className="relative px-5 pb-3 pt-7"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/35">Main menu</p></div>
-   <nav className="relative space-y-1 px-3">{items.map(item=>{const Icon=item.icon;return <button key={item.id} onClick={()=>select(item.id)} className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3.5 py-3 text-left text-[13px] transition-all duration-200 ${active===item.id?"bg-gradient-to-r from-[#F77F73] to-[#E66E65] text-white shadow-lg shadow-[#F77F73]/20":"text-white/60 hover:translate-x-0.5 hover:bg-white/[0.07] hover:text-white"}`}>{active===item.id&&<span className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-white/90"/>}<Icon size={18} strokeWidth={active===item.id?2.2:1.8} className={active===item.id?"text-white":"text-white/55 transition group-hover:text-[#FF9A90]"}/><span className="flex-1 font-medium">{item.label}</span>{active===item.id&&<span className="h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]"/>}</button>;})}</nav>
-   <div className="relative px-5 pb-3 pt-8"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/35">Administration</p></div>
+   <div className="relative px-5 pb-2 pt-5"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/35">Main menu</p></div>
+   <nav className="relative space-y-1 px-3">{items.map(item=>{const Icon=item.icon;return <button key={item.id} onClick={()=>select(item.id)} className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3.5 py-2.5 text-left text-[13px] transition-all duration-200 ${active===item.id?"bg-gradient-to-r from-[#F77F73] to-[#E66E65] text-white shadow-lg shadow-[#F77F73]/20":"text-white/60 hover:translate-x-0.5 hover:bg-white/[0.07] hover:text-white"}`}>{active===item.id&&<span className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-white/90"/>}<Icon size={18} strokeWidth={active===item.id?2.2:1.8} className={active===item.id?"text-white":"text-white/55 transition group-hover:text-[#FF9A90]"}/><span className="flex-1 font-medium">{item.label}</span>{active===item.id&&<span className="h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]"/>}</button>;})}</nav>
+   <div className="relative px-5 pb-2 pt-5"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/35">Administration</p></div>
    <nav className="relative space-y-1 px-3"><button onClick={()=>select("settings")} className={`group flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-[13px] transition-all ${active==="settings"?"bg-gradient-to-r from-[#F77F73] to-[#E66E65] text-white shadow-lg shadow-[#F77F73]/20":"text-white/60 hover:bg-white/[0.07] hover:text-white"}`}><Settings size={18} className={active==="settings"?"text-white":"text-white/55 group-hover:text-[#FF9A90]"}/><span className="font-medium">Settings</span></button></nav>
-   <div className="relative mt-auto p-4">
-    <div className="rounded-2xl border border-white/[0.09] bg-gradient-to-br from-white/[0.08] to-white/[0.025] p-4 shadow-inner">
+   <div className="relative mt-auto p-3">
+    <div className="rounded-2xl border border-white/[0.09] bg-gradient-to-br from-white/[0.08] to-white/[0.025] p-3 shadow-inner">
      <div className="mb-2 flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F77F73]/15 text-[#FF9A90]"><ShieldCheck size={15}/></span><span className="text-xs font-semibold text-white/90">Secure Workspace</span></div>
      <p className="text-[10px] leading-relaxed text-white/40">Protected access for authorised DesignReify team members.</p>
     </div>
-    <button onClick={onLogout} className="mt-3 flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-[13px] font-medium text-white/55 transition hover:bg-rose-500/10 hover:text-rose-300"><LogOut size={17}/>Sign out<span className="ml-auto text-[10px] text-white/25">↗</span></button>
+    <button onClick={onLogout} className="mt-2 flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-medium text-white/55 transition hover:bg-rose-500/10 hover:text-rose-300"><LogOut size={17}/>Sign out<span className="ml-auto text-[10px] text-white/25">↗</span></button>
    </div>
   </aside>
   <main className="ml-0 min-w-0 flex-1 lg:ml-[276px]">
