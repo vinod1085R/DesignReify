@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 import UserManagement from "./components/UserManagement";
 import Clients from "./components/Clients";
 import Projects from "./components/Projects";
@@ -131,6 +133,69 @@ const projects = [
 // =====================================================
 
 function App() {
+  useEffect(() => {
+    const HEALTH_URL = `${API_BASE_URL}/health`;
+    
+        // Keep the backend warm only while someone is actively using this app.
+        const HEARTBEAT_INTERVAL_MS = 8 * 60 * 1000;
+        const INACTIVITY_LIMIT_MS = 10 * 60 * 1000;
+        let lastActivityAt = Date.now();
+        let wasActive = true;
+    
+        const sendKeepAlive = () => {
+            if (document.visibilityState !== "visible") return;
+            if (Date.now() - lastActivityAt > INACTIVITY_LIMIT_MS) return;
+    
+            fetch(HEALTH_URL, {
+                method: "GET",
+                mode: "no-cors",
+                cache: "no-store",
+                credentials: "omit",
+                keepalive: true
+            }).catch(() => {
+                // A failed background ping must never interrupt normal app usage.
+            });
+        };
+    
+        const markActivity = () => {
+            const now = Date.now();
+            const resumedAfterIdle = !wasActive ||
+                now - lastActivityAt > INACTIVITY_LIMIT_MS;
+    
+            lastActivityAt = now;
+            wasActive = true;
+    
+            if (resumedAfterIdle) sendKeepAlive();
+        };
+    
+        ["pointerdown", "keydown", "scroll", "touchstart", "mousemove"].forEach(
+            (eventName) => window.addEventListener(eventName, markActivity, { passive: true })
+        );
+    
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") {
+                markActivity();
+                sendKeepAlive();
+            } else {
+                wasActive = false;
+            }
+        });
+    
+        sendKeepAlive();
+    
+        const keepAliveTimer = window.setInterval(() => {
+            const active = Date.now() - lastActivityAt <= INACTIVITY_LIMIT_MS;
+            wasActive = active;
+            if (active) sendKeepAlive();
+        }, HEARTBEAT_INTERVAL_MS);
+    
+        window.addEventListener("pagehide", () => {
+            window.clearInterval(keepAliveTimer);
+        }, { once: true });
+    
+    return () => window.clearInterval(keepAliveTimer);
+  }, []);
+
   const storedUser = getStoredUser();
 
   const verificationToken = new URLSearchParams(
