@@ -8,6 +8,7 @@ import {
   applyForRegistration,
   verifyEmail,
   resendVerificationEmail,
+  API_BASE_URL,
 } from "./services/api";
 
 import {
@@ -63,6 +64,48 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  // Keep the Render API warm while the app is actively being used.
+  useEffect(() => {
+    const HEARTBEAT_INTERVAL_MS = 8 * 60 * 1000;
+    const INACTIVITY_LIMIT_MS = 10 * 60 * 1000;
+    let lastActivityAt = Date.now();
+
+    const ping = () => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastActivityAt > INACTIVITY_LIMIT_MS) return;
+      void fetch(`${API_BASE_URL}/health`, {
+        method: "GET",
+        cache: "no-store",
+        credentials: "omit",
+      }).catch(() => {
+        // Keep-alive failures must not interrupt app usage.
+      });
+    };
+
+    const markActivity = () => {
+      lastActivityAt = Date.now();
+    };
+
+    const events = ["pointerdown", "keydown", "scroll", "touchstart", "mousemove"] as const;
+    events.forEach((name) => window.addEventListener(name, markActivity, { passive: true }));
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        markActivity();
+        ping();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    ping();
+    const timer = window.setInterval(ping, HEARTBEAT_INTERVAL_MS);
+
+    return () => {
+      window.clearInterval(timer);
+      events.forEach((name) => window.removeEventListener(name, markActivity));
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
 
   // =====================================================
   // EMAIL VERIFICATION
