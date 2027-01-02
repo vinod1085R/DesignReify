@@ -63,35 +63,22 @@ export default function UserManagement() {
       danger: user.is_active,
       run: async () => {
         setUpdating(user.id);
-    setError("");
-    setSuccess("");
+        setError("");
+        setSuccess("");
 
-    try {
-      const updatedUser = await updateUserStatus(
-        user.id,
-        !user.is_active
-      );
-
-      setUsers((previous) =>
-        previous.map((item) =>
-          item.id === updatedUser.id ? updatedUser : item
-        )
-      );
-
-      setSuccess(
-        `${updatedUser.full_name}'s account has been ${
-          updatedUser.is_active ? "activated" : "deactivated"
-        }.`
-      );
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to update account."
-      );
-        setUpdating(null);
-        setConfirmAction(null);
-      }
+        try {
+          const updatedUser = await updateUserStatus(user.id, !user.is_active);
+          setUsers((previous) =>
+            previous.map((item) => item.id === updatedUser.id ? updatedUser : item)
+          );
+          setSuccess(`${updatedUser.full_name}'s account has been ${updatedUser.is_active ? "activated" : "deactivated"}.`);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : "Unable to update account.");
+        } finally {
+          setUpdating(null);
+          setConfirmAction(null);
+        }
+      },
     });
   }
 
@@ -388,7 +375,7 @@ export default function UserManagement() {
             <p className="mt-2 text-sm leading-relaxed text-[#777777]">{confirmAction.message}</p>
             <div className="mt-7 flex justify-end gap-3">
               <button onClick={() => setConfirmAction(null)} className="rounded-xl border border-[#E8E4DC] px-4 py-2.5 text-sm font-medium text-[#666666] hover:bg-[#F9F8F5]">Cancel</button>
-              <button onClick={() => void confirmAction.run()} disabled={!!updating || !!reviewing} className={`rounded-xl px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50 ${confirmAction.danger ? "bg-[#D66C62] hover:bg-[#BE5B52]" : "bg-[#292929] hover:bg-[#444444]"}`}>{confirmAction.label}</button>
+              <button onClick={() => void confirmAction.run()} disabled={!!updating} className={`rounded-xl px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50 ${confirmAction.danger ? "bg-[#D66C62] hover:bg-[#BE5B52]" : "bg-[#292929] hover:bg-[#444444]"}`}>{confirmAction.label}</button>
             </div>
           </div>
         </div>
@@ -470,41 +457,24 @@ function RegistrationRequests() {
     }
 
     const action = decision === "APPROVE" ? "approve" : "reject";
+    const confirmed = window.confirm(
+      `Are you sure you want to ${action} ${request.full_name}'s ${request.requested_role.toLowerCase()} application?`
+    );
+    if (!confirmed) return;
 
-    setConfirmAction({
-      title: decision === "APPROVE" ? "Approve application" : "Reject application",
-      message: `Are you sure you want to ${action} ${request.full_name}'s ${request.requested_role.toLowerCase()} application?`,
-      label: decision === "APPROVE" ? "Approve application" : "Reject application",
-      danger: decision === "REJECT",
-      run: async () => {
-        setReviewing(request.id);
+    setReviewing(request.id);
     setError("");
     setSuccess("");
 
     try {
-      const result = await reviewRegistrationRequest(
-        request.id,
-        decision
-      );
-
+      const result = await reviewRegistrationRequest(request.id, decision);
       setSuccess(result.message);
-
-setRequests((previous) =>
-  previous.filter((item) => item.id !== request.id)
-);
-
-// Synchronize the pending list with the backend.
-await loadRequests();
+      await loadRequests();
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to review this application."
-      );
-        setReviewing(null);
-        setConfirmAction(null);
-      }
-    });
+      setError(err instanceof Error ? err.message : "Unable to review this application.");
+    } finally {
+      setReviewing(null);
+    }
   }
 
   return (
